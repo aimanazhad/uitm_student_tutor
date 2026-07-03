@@ -15,6 +15,7 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
   late TextEditingController _emailController;
   late TextEditingController _phoneController;
   late TextEditingController _specializationController;
+  late TextEditingController _bioController;
   bool _isSaving = false;
 
   @override
@@ -25,6 +26,7 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
     _emailController = TextEditingController();
     _phoneController = TextEditingController();
     _specializationController = TextEditingController();
+    _bioController = TextEditingController();
     _loadProfile();
   }
 
@@ -35,6 +37,7 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
     _emailController.dispose();
     _phoneController.dispose();
     _specializationController.dispose();
+    _bioController.dispose();
     super.dispose();
   }
 
@@ -42,7 +45,10 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     if (!mounted) return;
 
     setState(() {
@@ -51,6 +57,7 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
       _emailController.text = doc.data()?['email']?.toString() ?? '';
       _phoneController.text = doc.data()?['phone']?.toString() ?? '';
       _specializationController.text = doc.data()?['subject']?.toString() ?? '';
+      _bioController.text = doc.data()?['bio']?.toString() ?? '';
     });
   }
 
@@ -63,13 +70,17 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
     });
 
     try {
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
-        'name': _nameController.text.trim(),
-        'matric': _matricController.text.trim(),
-        'email': _emailController.text.trim(),
-        'phone': _phoneController.text.trim(),
-        'subject': _specializationController.text.trim(),
-      });
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .update({
+            'name': _nameController.text.trim(),
+            'matric': _matricController.text.trim(),
+            'email': _emailController.text.trim(),
+            'phone': _phoneController.text.trim(),
+            'subject': _specializationController.text.trim(),
+            'bio': _bioController.text.trim(),
+          });
 
       if (!mounted) return;
 
@@ -85,7 +96,10 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save profile: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to save profile: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -110,10 +124,7 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
         elevation: 0,
         title: const Text(
           'Edit Profile',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -144,11 +155,7 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
                       shape: BoxShape.circle,
                     ),
                     child: const Center(
-                      child: Icon(
-                        Icons.person,
-                        color: Colors.white,
-                        size: 40,
-                      ),
+                      child: Icon(Icons.person, color: Colors.white, size: 40),
                     ),
                   ),
 
@@ -294,6 +301,41 @@ class _TutorEditProfilePageState extends State<TutorEditProfilePage> {
                   TextField(
                     controller: _specializationController,
                     decoration: InputDecoration(
+                      filled: true,
+                      fillColor: Colors.grey[300],
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // Bio Field
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'Bio:',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: Colors.grey[700],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _bioController,
+                    maxLines: 4,
+                    maxLength: 250,
+                    decoration: InputDecoration(
+                      hintText:
+                          'Tell students about your teaching style and experience...',
                       filled: true,
                       fillColor: Colors.grey[300],
                       border: OutlineInputBorder(

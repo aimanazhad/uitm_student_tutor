@@ -22,6 +22,7 @@ class BookingInfo {
   final String dateLabel;
   final String tutorName;
   final String avatar;
+  final DateTime? historyAt;
   final bool reviewRequested;
   final bool reviewed;
 
@@ -33,12 +34,20 @@ class BookingInfo {
     required this.dateLabel,
     required this.tutorName,
     required this.avatar,
+    this.historyAt,
     this.reviewRequested = false,
     this.reviewed = false,
   });
 }
 
 class _StudentDashboardState extends State<StudentDashboard> {
+  static const Duration _bookingHistoryVisibleDuration = Duration(hours: 24);
+  static const Set<String> _historyStatuses = {
+    'completed',
+    'rejected',
+    'cancelled',
+  };
+
   int _selectedIndex = 0;
   String _userName = 'Student';
   int _sessionCount = 0;
@@ -60,7 +69,10 @@ class _StudentDashboardState extends State<StudentDashboard> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final userDoc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     final userData = userDoc.data() ?? {};
     final sessions = userData['sessions'];
     final rating = userData['rating'];
@@ -84,58 +96,100 @@ class _StudentDashboardState extends State<StudentDashboard> {
         .where('studentId', isEqualTo: user.uid)
         .snapshots()
         .listen((snapshot) {
-      final bookingHistory = <BookingInfo>[];
-      BookingInfo? liveBooking;
-      BookingInfo? nextBooking;
+          final bookingHistory = <BookingInfo>[];
+          BookingInfo? liveBooking;
+          BookingInfo? nextBooking;
 
-      for (final doc in snapshot.docs) {
-        final data = doc.data();
-        final bookingId = doc.id;
-        final tutorId = data['tutorId']?.toString() ?? '';
-        final status = (data['status'] ?? '').toString().toLowerCase();
-        final subject = data['subject']?.toString() ?? 'Unknown subject';
-        final requestedDate = data['requestedDate'];
-        final requestedTime = data['requestedTime']?.toString() ?? '';
-        final tutorName = data['tutorName']?.toString() ?? 'Pending tutor';
-        final reviewRequested = data['reviewRequested'] == true;
-        final reviewed = data['reviewed'] == true;
-        final dateLabel = requestedDate is Timestamp
-            ? '${requestedDate.toDate().day}/${requestedDate.toDate().month}/${requestedDate.toDate().year} ${requestedTime.isNotEmpty ? requestedTime : ''}'.trim()
-            : requestedTime.isNotEmpty
+          for (final doc in snapshot.docs) {
+            final data = doc.data();
+            final bookingId = doc.id;
+            final tutorId = data['tutorId']?.toString() ?? '';
+            final status = (data['status'] ?? '').toString().toLowerCase();
+            final subject = data['subject']?.toString() ?? 'Unknown subject';
+            final requestedDate = data['requestedDate'];
+            final requestedTime = data['requestedTime']?.toString() ?? '';
+            final tutorName = data['tutorName']?.toString() ?? 'Pending tutor';
+            final reviewRequested = data['reviewRequested'] == true;
+            final reviewed = data['reviewed'] == true;
+            final historyAt = _historyTimestampFor(data, status);
+            if (_isExpiredHistory(status, historyAt)) {
+              continue;
+            }
+            final dateLabel = requestedDate is Timestamp
+                ? '${requestedDate.toDate().day}/${requestedDate.toDate().month}/${requestedDate.toDate().year} ${requestedTime.isNotEmpty ? requestedTime : ''}'
+                      .trim()
+                : requestedTime.isNotEmpty
                 ? requestedTime
                 : 'To be scheduled';
-        final avatar = subject.isNotEmpty ? subject.trim()[0].toUpperCase() : 'P';
+            final avatar = subject.isNotEmpty
+                ? subject.trim()[0].toUpperCase()
+                : 'P';
 
-        final bookingInfo = BookingInfo(
-          bookingId: bookingId,
-          tutorId: tutorId,
-          subject: subject,
-          status: status,
-          dateLabel: dateLabel,
-          tutorName: tutorName,
-          avatar: avatar,
-          reviewRequested: reviewRequested,
-          reviewed: reviewed,
-        );
+            final bookingInfo = BookingInfo(
+              bookingId: bookingId,
+              tutorId: tutorId,
+              subject: subject,
+              status: status,
+              dateLabel: dateLabel,
+              tutorName: tutorName,
+              avatar: avatar,
+              historyAt: historyAt,
+              reviewRequested: reviewRequested,
+              reviewed: reviewed,
+            );
 
-        bookingHistory.add(bookingInfo);
+            bookingHistory.add(bookingInfo);
 
-        if (liveBooking == null && status == 'live') {
-          liveBooking = bookingInfo;
-        }
+            if (liveBooking == null && status == 'live') {
+              liveBooking = bookingInfo;
+            }
 
-        if (nextBooking == null && (status == 'pending' || status == 'confirmed')) {
-          nextBooking = bookingInfo;
-        }
-      }
+            if (nextBooking == null &&
+                (status == 'pending' || status == 'confirmed')) {
+              nextBooking = bookingInfo;
+            }
+          }
 
-      if (!mounted) return;
-      setState(() {
-        _liveBooking = liveBooking;
-        _nextBooking = nextBooking;
-        _bookingHistory = bookingHistory;
-      });
-    });
+          if (!mounted) return;
+          setState(() {
+            _liveBooking = liveBooking;
+            _nextBooking = nextBooking;
+            _bookingHistory = bookingHistory;
+          });
+        });
+  }
+
+  DateTime? _historyTimestampFor(Map<String, dynamic> data, String status) {
+    final timestamp = status == 'completed'
+        ? data['completedAt']
+        : status == 'rejected'
+        ? data['rejectedAt']
+        : status == 'cancelled'
+        ? data['cancelledAt']
+        : null;
+    if (timestamp is Timestamp) {
+      return timestamp.toDate();
+    }
+
+    final updatedAt = data['updatedAt'];
+    if (updatedAt is Timestamp) {
+      return updatedAt.toDate();
+    }
+
+    return null;
+  }
+
+  bool _isHistoryStatus(String status) {
+    return _historyStatuses.contains(status);
+  }
+
+  bool _isExpiredHistory(String status, DateTime? historyAt) {
+    if (!_isHistoryStatus(status) || historyAt == null) {
+      return false;
+    }
+
+    return DateTime.now().difference(historyAt) >=
+        _bookingHistoryVisibleDuration;
   }
 
   @override
@@ -166,22 +220,17 @@ class _StudentDashboardState extends State<StudentDashboard> {
         ),
         title: const Text(
           'UITM Student Tutor',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        actions: [
-          _buildNotificationMenu(),
-        ],
+        actions: [_buildNotificationMenu()],
       ),
       body: _selectedIndex == 0
           ? _buildHomeTab()
           : _selectedIndex == 1
-              ? _buildSearchTab()
-              : _selectedIndex == 2
-                  ? _buildForumTab()
-                  : _buildBookingsTab(),
+          ? _buildSearchTab()
+          : _selectedIndex == 2
+          ? _buildForumTab()
+          : _buildBookingsTab(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -327,10 +376,11 @@ class _StudentDashboardState extends State<StudentDashboard> {
                     status: _nextBooking!.status == 'pending'
                         ? 'Pending'
                         : _nextBooking!.status == 'confirmed'
-                            ? 'Confirmed'
-                            : _nextBooking!.status == 'completed'
-                                ? 'Completed'
-                                : _nextBooking!.status[0].toUpperCase() + _nextBooking!.status.substring(1),
+                        ? 'Confirmed'
+                        : _nextBooking!.status == 'completed'
+                        ? 'Completed'
+                        : _nextBooking!.status[0].toUpperCase() +
+                              _nextBooking!.status.substring(1),
                     avatar: _nextBooking!.avatar,
                   ),
                 ],
@@ -393,16 +443,18 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   Column(
                     children: _bookingHistory
                         .where((booking) => booking.status == 'completed')
-                        .map((booking) => Padding(
-                              padding: const EdgeInsets.only(bottom: 12),
-                              child: _buildSessionCard(
-                                tutorName: booking.tutorName,
-                                subject: booking.subject,
-                                date: booking.dateLabel,
-                                status: 'Completed',
-                                avatar: booking.avatar,
-                              ),
-                            ))
+                        .map(
+                          (booking) => Padding(
+                            padding: const EdgeInsets.only(bottom: 12),
+                            child: _buildSessionCard(
+                              tutorName: booking.tutorName,
+                              subject: booking.subject,
+                              date: booking.dateLabel,
+                              status: 'Completed',
+                              avatar: booking.avatar,
+                            ),
+                          ),
+                        )
                         .toList(),
                   ),
                 ],
@@ -447,18 +499,12 @@ class _StudentDashboardState extends State<StudentDashboard> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
               title,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
           ],
         ),
@@ -521,18 +567,12 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 const SizedBox(height: 4),
                 Text(
                   subject,
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   date,
-                  style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
                 ),
               ],
             ),
@@ -542,10 +582,10 @@ class _StudentDashboardState extends State<StudentDashboard> {
               color: status.toLowerCase() == 'confirmed'
                   ? Colors.green.withValues(alpha: 0.1)
                   : status.toLowerCase() == 'completed'
-                      ? Colors.blue.withValues(alpha: 0.1)
-                      : status.toLowerCase() == 'pending'
-                          ? Colors.orange.withValues(alpha: 0.1)
-                          : Colors.grey.withValues(alpha: 0.1),
+                  ? Colors.blue.withValues(alpha: 0.1)
+                  : status.toLowerCase() == 'pending'
+                  ? Colors.orange.withValues(alpha: 0.1)
+                  : Colors.grey.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -555,10 +595,10 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 color: status.toLowerCase() == 'confirmed'
                     ? Colors.green
                     : status.toLowerCase() == 'completed'
-                        ? Colors.blue
-                        : status.toLowerCase() == 'pending'
-                            ? Colors.orange
-                            : Colors.grey,
+                    ? Colors.blue
+                    : status.toLowerCase() == 'pending'
+                    ? Colors.orange
+                    : Colors.grey,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -628,18 +668,12 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 const SizedBox(height: 4),
                 Text(
                   subject,
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   duration,
-                  style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
                 ),
               ],
             ),
@@ -679,14 +713,17 @@ class _StudentDashboardState extends State<StudentDashboard> {
     );
   }
 
-
   Widget _buildSearchTab() {
     return const FindTutorPage();
   }
 
   Widget _buildBookingsTab() {
-    final activeBookings = _bookingHistory.where((booking) => booking.status != 'completed').toList();
-    final previousSessions = _bookingHistory.where((booking) => booking.status == 'completed').toList();
+    final activeBookings = _bookingHistory
+        .where((booking) => !_isHistoryStatus(booking.status))
+        .toList();
+    final previousSessions = _bookingHistory
+        .where((booking) => _isHistoryStatus(booking.status))
+        .toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -716,12 +753,12 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 color: Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Text('Your booking requests will appear here once tutors respond.'),
+              child: const Text(
+                'Your booking requests will appear here once tutors respond.',
+              ),
             )
           else
-            Column(
-              children: activeBookings.map(_buildBookingCard).toList(),
-            ),
+            Column(children: activeBookings.map(_buildBookingCard).toList()),
           const SizedBox(height: 24),
           const Text(
             'Previous Sessions',
@@ -736,26 +773,27 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 color: Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Text('Previous completed sessions will appear here after your tutor ends them.'),
+              child: const Text(
+                'Previous completed sessions will appear here after your tutor ends them.',
+              ),
             )
           else
-            Column(
-              children: previousSessions.map(_buildBookingCard).toList(),
-            ),
+            Column(children: previousSessions.map(_buildBookingCard).toList()),
         ],
       ),
     );
   }
 
   Widget _buildBookingCard(BookingInfo booking) {
-    final statusLabel = booking.status[0].toUpperCase() + booking.status.substring(1);
+    final statusLabel =
+        booking.status[0].toUpperCase() + booking.status.substring(1);
     final statusColor = booking.status == 'confirmed'
         ? Colors.green
         : booking.status == 'completed'
-            ? Colors.blue
-            : booking.status == 'rejected'
-                ? Colors.red
-                : Colors.orange;
+        ? Colors.blue
+        : booking.status == 'rejected'
+        ? Colors.red
+        : Colors.orange;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -781,7 +819,10 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 child: Center(
                   child: Text(
                     booking.avatar,
-                    style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.blue,
+                    ),
                   ),
                 ),
               ),
@@ -802,14 +843,20 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: statusColor.withOpacity(0.15),
+                  color: statusColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   statusLabel,
-                  style: TextStyle(color: statusColor, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    color: statusColor,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -834,10 +881,18 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6200EE),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 12,
+                  ),
                 ),
-                child: const Text('Review Tutor', style: TextStyle(color: Colors.white)),
+                child: const Text(
+                  'Review Tutor',
+                  style: TextStyle(color: Colors.white),
+                ),
               ),
             ),
           ),
@@ -862,10 +917,12 @@ class _StudentDashboardState extends State<StudentDashboard> {
           .orderBy('createdAt', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
-        final unreadCount = snapshot.data?.docs.where((doc) {
+        final unreadCount =
+            snapshot.data?.docs.where((doc) {
               final data = doc.data() as Map<String, dynamic>;
               return data['read'] != true;
-            }).length ?? 0;
+            }).length ??
+            0;
 
         return PopupMenuButton<String>(
           icon: Stack(
@@ -957,7 +1014,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
             }).toList();
           },
           onSelected: (selectedId) async {
-            if (selectedId == 'loading' || selectedId == 'empty' || selectedId == 'error') {
+            if (selectedId == 'loading' ||
+                selectedId == 'empty' ||
+                selectedId == 'error') {
               return;
             }
             await FirebaseFirestore.instance

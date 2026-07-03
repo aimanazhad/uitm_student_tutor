@@ -22,6 +22,7 @@ class SessionInfo {
   final String dateLabel;
   final String studentName;
   final String avatar;
+  final DateTime? historyAt;
 
   SessionInfo({
     required this.id,
@@ -31,6 +32,7 @@ class SessionInfo {
     required this.dateLabel,
     required this.studentName,
     required this.avatar,
+    this.historyAt,
   });
 }
 
@@ -42,6 +44,7 @@ class BookingRequest {
   final String studentName;
   final String avatar;
   final String studentId;
+  final DateTime? historyAt;
 
   BookingRequest({
     required this.id,
@@ -51,10 +54,18 @@ class BookingRequest {
     required this.studentName,
     required this.avatar,
     required this.studentId,
+    this.historyAt,
   });
 }
 
 class _TutorDashboardState extends State<TutorDashboard> {
+  static const Duration _bookingHistoryVisibleDuration = Duration(hours: 24);
+  static const Set<String> _historyStatuses = {
+    'completed',
+    'rejected',
+    'cancelled',
+  };
+
   int _selectedIndex = 0;
   String _tutorName = 'Tutor';
   int _studentsTaught = 0;
@@ -77,7 +88,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final userDoc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     final userData = userDoc.data() ?? {};
     final role = userData['role']?.toString() ?? '';
     final tutorStatus = userData['tutorStatus']?.toString() ?? '';
@@ -116,11 +130,16 @@ class _TutorDashboardState extends State<TutorDashboard> {
       final requestedTime = data['requestedTime']?.toString() ?? '';
       final studentName = data['studentName']?.toString() ?? 'Pending student';
       final studentId = data['studentId']?.toString() ?? '';
+      final historyAt = _historyTimestampFor(data, status);
+      if (_isExpiredHistory(status, historyAt)) {
+        continue;
+      }
       final dateLabel = requestedDate is Timestamp
-          ? '${requestedDate.toDate().day}/${requestedDate.toDate().month}/${requestedDate.toDate().year} ${requestedTime.isNotEmpty ? requestedTime : ''}'.trim()
+          ? '${requestedDate.toDate().day}/${requestedDate.toDate().month}/${requestedDate.toDate().year} ${requestedTime.isNotEmpty ? requestedTime : ''}'
+                .trim()
           : requestedTime.isNotEmpty
-              ? requestedTime
-              : 'To be scheduled';
+          ? requestedTime
+          : 'To be scheduled';
       final avatar = subject.isNotEmpty ? subject.trim()[0].toUpperCase() : 'T';
 
       final sessionInfo = SessionInfo(
@@ -131,6 +150,7 @@ class _TutorDashboardState extends State<TutorDashboard> {
         dateLabel: dateLabel,
         studentName: studentName,
         avatar: avatar,
+        historyAt: historyAt,
       );
 
       final bookingRequest = BookingRequest(
@@ -141,6 +161,7 @@ class _TutorDashboardState extends State<TutorDashboard> {
         studentName: studentName,
         avatar: avatar,
         studentId: studentId,
+        historyAt: historyAt,
       );
 
       if (status == 'pending') {
@@ -152,7 +173,8 @@ class _TutorDashboardState extends State<TutorDashboard> {
         liveSession = sessionInfo;
       }
 
-      if (nextSession == null && (status == 'pending' || status == 'confirmed')) {
+      if (nextSession == null &&
+          (status == 'pending' || status == 'confirmed')) {
         nextSession = sessionInfo;
       }
     }
@@ -179,8 +201,41 @@ class _TutorDashboardState extends State<TutorDashboard> {
         .where('tutorId', isEqualTo: user.uid)
         .snapshots()
         .listen((snapshot) async {
-      await _loadTutorData();
-    });
+          await _loadTutorData();
+        });
+  }
+
+  DateTime? _historyTimestampFor(Map<String, dynamic> data, String status) {
+    final timestamp = status == 'completed'
+        ? data['completedAt']
+        : status == 'rejected'
+        ? data['rejectedAt']
+        : status == 'cancelled'
+        ? data['cancelledAt']
+        : null;
+    if (timestamp is Timestamp) {
+      return timestamp.toDate();
+    }
+
+    final updatedAt = data['updatedAt'];
+    if (updatedAt is Timestamp) {
+      return updatedAt.toDate();
+    }
+
+    return null;
+  }
+
+  bool _isHistoryStatus(String status) {
+    return _historyStatuses.contains(status);
+  }
+
+  bool _isExpiredHistory(String status, DateTime? historyAt) {
+    if (!_isHistoryStatus(status) || historyAt == null) {
+      return false;
+    }
+
+    return DateTime.now().difference(historyAt) >=
+        _bookingHistoryVisibleDuration;
   }
 
   @override
@@ -210,22 +265,17 @@ class _TutorDashboardState extends State<TutorDashboard> {
         ),
         title: const Text(
           'UITM Student Tutor',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        actions: [
-          _buildNotificationMenu(),
-        ],
+        actions: [_buildNotificationMenu()],
       ),
       body: _selectedIndex == 0
           ? _buildHomeTab()
           : _selectedIndex == 1
-              ? _buildBookingsTab()
-              : _selectedIndex == 2
-                  ? _buildForumTab()
-                  : _buildProfileTab(),
+          ? _buildBookingsTab()
+          : _selectedIndex == 2
+          ? _buildForumTab()
+          : _buildProfileTab(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -371,29 +421,35 @@ class _TutorDashboardState extends State<TutorDashboard> {
                     status: _nextSession!.status == 'pending'
                         ? 'Pending'
                         : _nextSession!.status == 'confirmed'
-                            ? 'Confirmed'
-                            : _nextSession!.status[0].toUpperCase() + _nextSession!.status.substring(1),
+                        ? 'Confirmed'
+                        : _nextSession!.status[0].toUpperCase() +
+                              _nextSession!.status.substring(1),
                     avatar: _nextSession!.avatar,
                   ),
-          if (_nextSession!.status == 'confirmed')
-            Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child: SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => _endSession(_nextSession!),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  ),
-                  child: const Text(
-                    'End Session',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-            ),
+                  if (_nextSession!.status == 'confirmed')
+                    Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () => _endSession(_nextSession!),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.redAccent,
+                            padding: const EdgeInsets.symmetric(vertical: 18),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          child: const Text(
+                            'End Session',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -476,18 +532,12 @@ class _TutorDashboardState extends State<TutorDashboard> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
               title,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey[600],
-              ),
+              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
             ),
           ],
         ),
@@ -550,18 +600,12 @@ class _TutorDashboardState extends State<TutorDashboard> {
                 const SizedBox(height: 4),
                 Text(
                   subject,
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   date,
-                  style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
                 ),
               ],
             ),
@@ -571,10 +615,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
               color: status.toLowerCase() == 'confirmed'
                   ? Colors.green.withValues(alpha: 0.1)
                   : status.toLowerCase() == 'completed'
-                      ? Colors.blue.withValues(alpha: 0.1)
-                      : status.toLowerCase() == 'pending'
-                          ? Colors.orange.withValues(alpha: 0.1)
-                          : Colors.grey.withValues(alpha: 0.1),
+                  ? Colors.blue.withValues(alpha: 0.1)
+                  : status.toLowerCase() == 'pending'
+                  ? Colors.orange.withValues(alpha: 0.1)
+                  : Colors.grey.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -584,10 +628,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
                 color: status.toLowerCase() == 'confirmed'
                     ? Colors.green
                     : status.toLowerCase() == 'completed'
-                        ? Colors.blue
-                        : status.toLowerCase() == 'pending'
-                            ? Colors.orange
-                            : Colors.grey,
+                    ? Colors.blue
+                    : status.toLowerCase() == 'pending'
+                    ? Colors.orange
+                    : Colors.grey,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -657,18 +701,12 @@ class _TutorDashboardState extends State<TutorDashboard> {
                 const SizedBox(height: 4),
                 Text(
                   subject,
-                  style: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: 14,
-                  ),
+                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   duration,
-                  style: TextStyle(
-                    color: Colors.grey[500],
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
                 ),
               ],
             ),
@@ -794,7 +832,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
     return const ForumPage();
   }
 
-  Future<void> _updateBookingStatus(BookingRequest booking, String newStatus) async {
+  Future<void> _updateBookingStatus(
+    BookingRequest booking,
+    String newStatus,
+  ) async {
     try {
       final updateData = {
         'status': newStatus,
@@ -806,11 +847,16 @@ class _TutorDashboardState extends State<TutorDashboard> {
         updateData['rejectedAt'] = FieldValue.serverTimestamp();
       }
 
-      await FirebaseFirestore.instance.collection('bookings').doc(booking.id).update(updateData);
+      await FirebaseFirestore.instance
+          .collection('bookings')
+          .doc(booking.id)
+          .update(updateData);
 
       await NotificationService.addNotification(
         userId: booking.studentId,
-        title: newStatus == 'confirmed' ? 'Booking Approved' : 'Booking Rejected',
+        title: newStatus == 'confirmed'
+            ? 'Booking Approved'
+            : 'Booking Rejected',
         body: newStatus == 'confirmed'
             ? 'Your booking for ${booking.subject} with $_tutorName has been approved.'
             : 'Your booking for ${booking.subject} with $_tutorName has been rejected.',
@@ -841,18 +887,22 @@ class _TutorDashboardState extends State<TutorDashboard> {
 
   Future<void> _endSession(SessionInfo session) async {
     try {
-      await FirebaseFirestore.instance.collection('bookings').doc(session.id).update({
-        'status': 'completed',
-        'reviewRequested': true,
-        'reviewed': false,
-        'completedAt': FieldValue.serverTimestamp(),
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+      await FirebaseFirestore.instance
+          .collection('bookings')
+          .doc(session.id)
+          .update({
+            'status': 'completed',
+            'reviewRequested': true,
+            'reviewed': false,
+            'completedAt': FieldValue.serverTimestamp(),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
 
       await NotificationService.addNotification(
         userId: session.studentId,
         title: 'Session Completed',
-        body: 'Your session for ${session.subject} has been marked complete by $_tutorName.',
+        body:
+            'Your session for ${session.subject} has been marked complete by $_tutorName.',
       );
 
       if (!mounted) return;
@@ -897,7 +947,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
             children: [
               Text(
                 booking.studentName,
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
               ),
               Text(
                 booking.status[0].toUpperCase() + booking.status.substring(1),
@@ -920,7 +973,9 @@ class _TutorDashboardState extends State<TutorDashboard> {
                   onPressed: () => _updateBookingStatus(booking, 'confirmed'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6200EE),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: const Text(
                     'Approve',
@@ -935,7 +990,9 @@ class _TutorDashboardState extends State<TutorDashboard> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red,
                     side: const BorderSide(color: Colors.red),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   child: const Text(
                     'Reject',
@@ -951,12 +1008,13 @@ class _TutorDashboardState extends State<TutorDashboard> {
   }
 
   Widget _buildBookingHistoryCard(BookingRequest booking) {
-    final status = booking.status[0].toUpperCase() + booking.status.substring(1);
+    final status =
+        booking.status[0].toUpperCase() + booking.status.substring(1);
     final statusColor = booking.status == 'confirmed'
         ? Colors.green
         : booking.status == 'rejected'
-            ? Colors.red
-            : Colors.orange;
+        ? Colors.red
+        : Colors.orange;
 
     return Container(
       width: double.infinity,
@@ -979,7 +1037,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
             child: Center(
               child: Text(
                 booking.avatar,
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: Colors.blue,
+                ),
               ),
             ),
           ),
@@ -1036,10 +1097,12 @@ class _TutorDashboardState extends State<TutorDashboard> {
           .orderBy('createdAt', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
-        final unreadCount = snapshot.data?.docs.where((doc) {
+        final unreadCount =
+            snapshot.data?.docs.where((doc) {
               final data = doc.data() as Map<String, dynamic>;
               return data['read'] != true;
-            }).length ?? 0;
+            }).length ??
+            0;
 
         return PopupMenuButton<String>(
           icon: Stack(
@@ -1131,7 +1194,9 @@ class _TutorDashboardState extends State<TutorDashboard> {
             }).toList();
           },
           onSelected: (selectedId) async {
-            if (selectedId == 'loading' || selectedId == 'empty' || selectedId == 'error') {
+            if (selectedId == 'loading' ||
+                selectedId == 'empty' ||
+                selectedId == 'error') {
               return;
             }
             await FirebaseFirestore.instance

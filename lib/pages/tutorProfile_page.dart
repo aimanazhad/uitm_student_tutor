@@ -15,6 +15,7 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
   String email = 'Loading...';
   String phoneNumber = 'Loading...';
   String specialization = 'Loading...';
+  String bio = 'Loading...';
   double rating = 0.0;
   int studentsTaught = 0;
   int hours = 0;
@@ -30,7 +31,10 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     if (!mounted) return;
 
     setState(() {
@@ -39,9 +43,16 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
       email = doc.data()?['email']?.toString() ?? 'No email';
       phoneNumber = doc.data()?['phone']?.toString() ?? 'No phone';
       specialization = doc.data()?['subject']?.toString() ?? 'Not specified';
-      rating = doc.data()?['rating'] is num ? (doc.data()?['rating'] as num).toDouble() : 0.0;
-      studentsTaught = doc.data()?['studentsTaught'] is num ? (doc.data()?['studentsTaught'] as num).toInt() : 0;
-      hours = doc.data()?['hours'] is num ? (doc.data()?['hours'] as num).toInt() : 0;
+      bio = doc.data()?['bio']?.toString() ?? 'No bio available';
+      rating = doc.data()?['rating'] is num
+          ? (doc.data()?['rating'] as num).toDouble()
+          : 0.0;
+      studentsTaught = doc.data()?['studentsTaught'] is num
+          ? (doc.data()?['studentsTaught'] as num).toInt()
+          : 0;
+      hours = doc.data()?['hours'] is num
+          ? (doc.data()?['hours'] as num).toInt()
+          : 0;
       status = (doc.data()?['role']?.toString() ?? 'tutor').toUpperCase();
     });
   }
@@ -55,10 +66,7 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
         elevation: 0,
         title: const Text(
           'Tutor Profile',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
       ),
@@ -136,15 +144,23 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                         const SizedBox(height: 16),
                         _buildProfileField('Specialization:', specialization),
                         const SizedBox(height: 16),
+                        _buildProfileField('Bio:', bio),
+                        const SizedBox(height: 16),
                         _buildProfileField('Status:', status),
                         const SizedBox(height: 20),
                         // Stats Row
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _buildStatItem('Students', studentsTaught.toString()),
+                            _buildStatItem(
+                              'Students',
+                              studentsTaught.toString(),
+                            ),
                             _buildStatItem('Hours', hours.toString()),
-                            _buildRatingItem('Rating', rating.toStringAsFixed(1)),
+                            _buildRatingItem(
+                              'Rating',
+                              rating.toStringAsFixed(1),
+                            ),
                           ],
                         ),
                       ],
@@ -158,7 +174,9 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () async {
-                        await Navigator.of(context).pushNamed('/tutor-edit-profile');
+                        await Navigator.of(
+                          context,
+                        ).pushNamed('/tutor-edit-profile');
                         _loadProfile();
                       },
                       style: ElevatedButton.styleFrom(
@@ -256,13 +274,7 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
           ),
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
       ],
     );
   }
@@ -285,13 +297,7 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
           ],
         ),
         const SizedBox(height: 4),
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
       ],
     );
   }
@@ -317,10 +323,7 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                 Navigator.of(context).pop();
                 Navigator.of(context).pushReplacementNamed('/login');
               },
-              child: const Text(
-                'Log Out',
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text('Log Out', style: TextStyle(color: Colors.red)),
             ),
           ],
         );

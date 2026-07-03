@@ -56,11 +56,16 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
     }
 
     try {
-      await FirebaseFirestore.instance.collection('bookings').doc(_bookingId).update(updateData);
+      await FirebaseFirestore.instance
+          .collection('bookings')
+          .doc(_bookingId)
+          .update(updateData);
 
       await NotificationService.addNotification(
         userId: _studentId,
-        title: newStatus == 'confirmed' ? 'Booking Approved' : 'Booking Rejected',
+        title: newStatus == 'confirmed'
+            ? 'Booking Approved'
+            : 'Booking Rejected',
         body: newStatus == 'confirmed'
             ? 'Your booking for $_subject has been approved by $_studentName.'
             : 'Your booking for $_subject has been rejected. Please try again later.',
@@ -114,7 +119,7 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 12,
                   ),
                 ],
@@ -124,12 +129,21 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                 children: [
                   Text(
                     _studentName,
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
-                  Text('Subject: $_subject', style: const TextStyle(fontSize: 16)),
+                  Text(
+                    'Subject: $_subject',
+                    style: const TextStyle(fontSize: 16),
+                  ),
                   const SizedBox(height: 6),
-                  Text('Requested: $_dateLabel', style: const TextStyle(fontSize: 16)),
+                  Text(
+                    'Requested: $_dateLabel',
+                    style: const TextStyle(fontSize: 16),
+                  ),
                   const SizedBox(height: 6),
                   Text(
                     'Status: ${_status[0].toUpperCase()}${_status.substring(1)}',
@@ -138,8 +152,8 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                       color: _status == 'pending'
                           ? Colors.orange
                           : _status == 'confirmed'
-                              ? Colors.green
-                              : Colors.red,
+                          ? Colors.green
+                          : Colors.red,
                     ),
                   ),
                 ],
@@ -150,7 +164,7 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.08),
+                  color: Colors.red.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
@@ -168,7 +182,14 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: _isProcessing && _status == 'pending'
-                  ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2,
+                      ),
+                    )
                   : const Text('Approve Booking'),
             ),
             const SizedBox(height: 12),
