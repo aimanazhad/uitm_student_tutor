@@ -17,12 +17,11 @@ import 'pages/tutorbooking_page.dart';
 import 'pages/tutorProfile_page.dart';
 import 'pages/tutoreditprofile_page.dart';
 import 'pages/studentReview_page.dart';
+import 'pages/forget_password.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const MyApp());
 }
@@ -45,6 +44,7 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       routes: {
         '/login': (context) => const LoginPage(),
+        '/forget-password': (context) => const ForgetPasswordPage(),
         '/signup': (context) => const SignUpPage(),
         '/student-dashboard': (context) => const StudentDashboard(),
         '/student-profile': (context) => const StudentProfilePage(),
@@ -57,7 +57,9 @@ class MyApp extends StatelessWidget {
         '/tutor-edit-profile': (context) => const TutorEditProfilePage(),
         '/tutor-booking': (context) => const TutorBookingPage(),
         '/student-review': (context) {
-          final args = ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+          final args =
+              ModalRoute.of(context)?.settings.arguments
+                  as Map<String, dynamic>?;
           return StudentReviewPage(
             bookingId: args?['bookingId']?.toString(),
             tutorId: args?['tutorId']?.toString(),

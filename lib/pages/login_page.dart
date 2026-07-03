@@ -47,10 +47,8 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
+      final userCredential = await FirebaseAuth.instance
+          .signInWithEmailAndPassword(email: email, password: password);
 
       final userDoc = await FirebaseFirestore.instance
           .collection('users')
@@ -96,7 +94,9 @@ class _LoginPageState extends State<LoginPage> {
         if (requestedTutor && tutorStatus == 'pending') {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Tutor request pending approval. You can continue as a student.'),
+              content: Text(
+                'Tutor request pending approval. You can continue as a student.',
+              ),
               backgroundColor: Colors.orange,
             ),
           );
@@ -337,13 +337,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       GestureDetector(
                         onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Forgot password feature coming soon',
-                              ),
-                            ),
-                          );
+                          Navigator.of(context).pushNamed('/forget-password');
                         },
                         child: Text(
                           'Forgot password?',
@@ -366,7 +360,9 @@ class _LoginPageState extends State<LoginPage> {
                       onPressed: _isLoading ? null : _handleLogin,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        disabledBackgroundColor: Colors.white.withValues(alpha: 0.5),
+                        disabledBackgroundColor: Colors.white.withValues(
+                          alpha: 0.5,
+                        ),
                         elevation: 8,
                         shadowColor: Colors.black.withValues(alpha: 0.3),
                         shape: RoundedRectangleBorder(
