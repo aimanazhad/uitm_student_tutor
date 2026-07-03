@@ -66,12 +66,16 @@ class _TutorDashboardState extends State<TutorDashboard> {
     'rejected',
     'cancelled',
   };
+  static const Set<String> _approvedStatuses = {
+    'confirmed',
+    'live',
+    'completed',
+  };
 
   int _selectedIndex = 0;
   String _tutorName = 'Tutor';
   int _studentsTaught = 0;
   double _rating = 0.0;
-  int _hours = 0;
   SessionInfo? _liveSession;
   SessionInfo? _nextSession;
   List<BookingRequest> _pendingBookings = [];
@@ -109,14 +113,13 @@ class _TutorDashboardState extends State<TutorDashboard> {
       return;
     }
 
-    final studentsTaught = userData['studentsTaught'];
     final rating = userData['rating'];
-    final hours = userData['hours'];
 
     SessionInfo? liveSession;
     SessionInfo? nextSession;
     final pendingBookings = <BookingRequest>[];
     final allBookings = <BookingRequest>[];
+    final approvedStudentIds = <String>{};
 
     final bookingSnapshot = await FirebaseFirestore.instance
         .collection('bookings')
@@ -170,6 +173,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
       }
       allBookings.add(bookingRequest);
 
+      if (_approvedStatuses.contains(status) && studentId.isNotEmpty) {
+        approvedStudentIds.add(studentId);
+      }
+
       if (liveSession == null && status == 'live') {
         liveSession = sessionInfo;
       }
@@ -183,9 +190,8 @@ class _TutorDashboardState extends State<TutorDashboard> {
     if (!mounted) return;
     setState(() {
       _tutorName = userData['name']?.toString() ?? 'Tutor';
-      _studentsTaught = studentsTaught is num ? studentsTaught.toInt() : 0;
+      _studentsTaught = approvedStudentIds.length;
       _rating = rating is num ? rating.toDouble() : 0.0;
-      _hours = hours is num ? hours.toInt() : 0;
       _liveSession = liveSession;
       _nextSession = nextSession;
       _pendingBookings = pendingBookings;
@@ -366,13 +372,6 @@ class _TutorDashboardState extends State<TutorDashboard> {
                   title: 'Rating',
                   value: _rating.toStringAsFixed(1),
                   color: Colors.amber,
-                ),
-                const SizedBox(width: 12),
-                _buildStatCard(
-                  icon: Icons.schedule_outlined,
-                  title: 'Hours',
-                  value: '$_hours',
-                  color: Colors.green,
                 ),
               ],
             ),

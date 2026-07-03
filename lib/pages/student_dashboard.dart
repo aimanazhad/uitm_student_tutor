@@ -48,14 +48,17 @@ class _StudentDashboardState extends State<StudentDashboard> {
     'rejected',
     'cancelled',
   };
+  static const Set<String> _approvedStatuses = {
+    'confirmed',
+    'live',
+    'completed',
+  };
 
   int _selectedIndex = 0;
   String _userName = 'Student';
   int _sessionCount = 0;
-  double _rating = 0.0;
-  int _hours = 0;
+  int _subjectCount = 0;
   BookingInfo? _liveBooking;
-  BookingInfo? _nextBooking;
   List<BookingInfo> _bookingHistory = [];
   StreamSubscription<QuerySnapshot>? _bookingSubscription;
 
@@ -75,16 +78,10 @@ class _StudentDashboardState extends State<StudentDashboard> {
         .doc(user.uid)
         .get();
     final userData = userDoc.data() ?? {};
-    final sessions = userData['sessions'];
-    final rating = userData['rating'];
-    final hours = userData['hours'];
 
     if (!mounted) return;
     setState(() {
       _userName = userData['name']?.toString() ?? 'Student';
-      _sessionCount = sessions is num ? sessions.toInt() : 0;
-      _rating = rating is num ? rating.toDouble() : 0.0;
-      _hours = hours is num ? hours.toInt() : 0;
     });
   }
 
@@ -99,7 +96,8 @@ class _StudentDashboardState extends State<StudentDashboard> {
         .listen((snapshot) {
           final bookingHistory = <BookingInfo>[];
           BookingInfo? liveBooking;
-          BookingInfo? nextBooking;
+          var approvedSessionCount = 0;
+          final approvedSubjects = <String>{};
 
           for (final doc in snapshot.docs) {
             final data = doc.data();
@@ -141,21 +139,24 @@ class _StudentDashboardState extends State<StudentDashboard> {
 
             bookingHistory.add(bookingInfo);
 
-            if (liveBooking == null && status == 'live') {
-              liveBooking = bookingInfo;
+            if (_approvedStatuses.contains(status)) {
+              approvedSessionCount++;
+              if (subject.trim().isNotEmpty && subject != 'Unknown subject') {
+                approvedSubjects.add(subject.trim());
+              }
             }
 
-            if (nextBooking == null &&
-                (status == 'pending' || status == 'confirmed')) {
-              nextBooking = bookingInfo;
+            if (liveBooking == null && status == 'live') {
+              liveBooking = bookingInfo;
             }
           }
 
           if (!mounted) return;
           setState(() {
             _liveBooking = liveBooking;
-            _nextBooking = nextBooking;
             _bookingHistory = bookingHistory;
+            _sessionCount = approvedSessionCount;
+            _subjectCount = approvedSubjects.length;
           });
         });
   }
@@ -349,17 +350,10 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 ),
                 const SizedBox(width: 12),
                 _buildStatCard(
-                  icon: Icons.star_outlined,
-                  title: 'Rating',
-                  value: _rating.toStringAsFixed(1),
-                  color: Colors.amber,
-                ),
-                const SizedBox(width: 12),
-                _buildStatCard(
-                  icon: Icons.schedule_outlined,
-                  title: 'Hours',
-                  value: '$_hours',
-                  color: Colors.green,
+                  icon: Icons.menu_book_outlined,
+                  title: 'Subjects',
+                  value: '$_subjectCount',
+                  color: Colors.teal,
                 ),
               ],
             ),
@@ -390,40 +384,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
 
           if (_liveBooking != null) const SizedBox(height: 24),
 
-          if (_nextBooking != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Next Session',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildSessionCard(
-                    tutorName: _nextBooking!.tutorName,
-                    subject: _nextBooking!.subject,
-                    date: _nextBooking!.dateLabel,
-                    status: _nextBooking!.status == 'pending'
-                        ? 'Pending'
-                        : _nextBooking!.status == 'confirmed'
-                        ? 'Confirmed'
-                        : _nextBooking!.status == 'completed'
-                        ? 'Completed'
-                        : _nextBooking!.status[0].toUpperCase() +
-                              _nextBooking!.status.substring(1),
-                    avatar: _nextBooking!.avatar,
-                  ),
-                ],
-              ),
-            ),
-
-          if (_nextBooking != null) const SizedBox(height: 24),
-
-          if (_nextBooking == null && _liveBooking == null)
+          if (_liveBooking == null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
@@ -458,42 +419,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
               ),
             ),
 
-          if (_nextBooking != null || _liveBooking != null)
-            const SizedBox(height: 24),
-
-          if (_bookingHistory.any((booking) => booking.status == 'completed'))
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Previous Sessions',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Column(
-                    children: _bookingHistory
-                        .where((booking) => booking.status == 'completed')
-                        .map(
-                          (booking) => Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
-                            child: _buildSessionCard(
-                              tutorName: booking.tutorName,
-                              subject: booking.subject,
-                              date: booking.dateLabel,
-                              status: 'Completed',
-                              avatar: booking.avatar,
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-                ],
-              ),
-            ),
+          if (_liveBooking != null) const SizedBox(height: 24),
 
           const SizedBox(height: 32),
         ],
@@ -542,103 +468,6 @@ class _StudentDashboardState extends State<StudentDashboard> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildSessionCard({
-    required String tutorName,
-    required String subject,
-    required String date,
-    required String status,
-    required String avatar,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6200EE), Color(0xFF03DAC6)],
-              ),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                avatar,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tutorName,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subject,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  date,
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              color: status.toLowerCase() == 'confirmed'
-                  ? Colors.green.withValues(alpha: 0.1)
-                  : status.toLowerCase() == 'completed'
-                  ? Colors.blue.withValues(alpha: 0.1)
-                  : status.toLowerCase() == 'pending'
-                  ? Colors.orange.withValues(alpha: 0.1)
-                  : Colors.grey.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Text(
-              status,
-              style: TextStyle(
-                color: status.toLowerCase() == 'confirmed'
-                    ? Colors.green
-                    : status.toLowerCase() == 'completed'
-                    ? Colors.blue
-                    : status.toLowerCase() == 'pending'
-                    ? Colors.orange
-                    : Colors.grey,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

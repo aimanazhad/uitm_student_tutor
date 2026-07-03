@@ -10,6 +10,12 @@ class TutorProfilePage extends StatefulWidget {
 }
 
 class _TutorProfilePageState extends State<TutorProfilePage> {
+  static const Set<String> _approvedStatuses = {
+    'confirmed',
+    'live',
+    'completed',
+  };
+
   String name = 'Loading...';
   String matric = 'Loading...';
   String email = 'Loading...';
@@ -18,7 +24,6 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
   String bio = 'Loading...';
   double rating = 0.0;
   int studentsTaught = 0;
-  int hours = 0;
   String status = 'Tutor';
 
   @override
@@ -35,6 +40,20 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
         .collection('users')
         .doc(user.uid)
         .get();
+    final bookingSnapshot = await FirebaseFirestore.instance
+        .collection('bookings')
+        .where('tutorId', isEqualTo: user.uid)
+        .get();
+    final approvedStudentIds = <String>{};
+    for (final booking in bookingSnapshot.docs) {
+      final data = booking.data();
+      final bookingStatus = data['status']?.toString().toLowerCase() ?? '';
+      final studentId = data['studentId']?.toString() ?? '';
+      if (_approvedStatuses.contains(bookingStatus) && studentId.isNotEmpty) {
+        approvedStudentIds.add(studentId);
+      }
+    }
+
     if (!mounted) return;
 
     setState(() {
@@ -47,12 +66,7 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
       rating = doc.data()?['rating'] is num
           ? (doc.data()?['rating'] as num).toDouble()
           : 0.0;
-      studentsTaught = doc.data()?['studentsTaught'] is num
-          ? (doc.data()?['studentsTaught'] as num).toInt()
-          : 0;
-      hours = doc.data()?['hours'] is num
-          ? (doc.data()?['hours'] as num).toInt()
-          : 0;
+      studentsTaught = approvedStudentIds.length;
       status = (doc.data()?['role']?.toString() ?? 'tutor').toUpperCase();
     });
   }
@@ -156,7 +170,6 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                               'Students',
                               studentsTaught.toString(),
                             ),
-                            _buildStatItem('Hours', hours.toString()),
                             _buildRatingItem(
                               'Rating',
                               rating.toStringAsFixed(1),
@@ -318,10 +331,11 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
             ),
             TextButton(
               onPressed: () async {
+                final navigator = Navigator.of(context);
                 await FirebaseAuth.instance.signOut();
                 if (!mounted) return;
-                Navigator.of(context).pop();
-                Navigator.of(context).pushReplacementNamed('/login');
+                navigator.pop();
+                navigator.pushReplacementNamed('/login');
               },
               child: const Text('Log Out', style: TextStyle(color: Colors.red)),
             ),
