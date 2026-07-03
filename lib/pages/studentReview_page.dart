@@ -74,17 +74,23 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
         return bTs.compareTo(aTs);
       });
 
-      final pendingBookings = bookings.where((booking) => booking['reviewed'] != true).toList();
+      final pendingBookings = bookings
+          .where((booking) => booking['reviewed'] != true)
+          .toList();
 
       String? selectedBookingId = _selectedBookingId;
       if (selectedBookingId == null || selectedBookingId.isEmpty) {
-        selectedBookingId = bookings.isNotEmpty ? bookings.first['bookingId'] as String : null;
+        selectedBookingId = bookings.isNotEmpty
+            ? bookings.first['bookingId'] as String
+            : null;
       }
 
       final selectedBooking = selectedBookingId != null
           ? pendingBookings.firstWhere(
               (booking) => booking['bookingId'] == selectedBookingId,
-              orElse: () => pendingBookings.isNotEmpty ? pendingBookings.first : <String, dynamic>{},
+              orElse: () => pendingBookings.isNotEmpty
+                  ? pendingBookings.first
+                  : <String, dynamic>{},
             )
           : null;
 
@@ -136,32 +142,51 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
 
     try {
       final bookingId = _selectedBookingId ?? _bookingId;
-      if (bookingId == null || bookingId.isEmpty || _tutorId == null || _tutorId!.isEmpty) {
+      if (bookingId == null ||
+          bookingId.isEmpty ||
+          _tutorId == null ||
+          _tutorId!.isEmpty) {
         throw Exception('No tutor booking selected for review.');
       }
 
-      final tutorRef = FirebaseFirestore.instance.collection('users').doc(_tutorId);
-      final bookingRef = FirebaseFirestore.instance.collection('bookings').doc(bookingId);
+      final user = FirebaseAuth.instance.currentUser;
+      final studentDoc = user == null
+          ? null
+          : await FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .get();
+      final studentName =
+          studentDoc?.data()?['name']?.toString() ??
+          user?.displayName ??
+          'Unknown Student';
+      final tutorRef = FirebaseFirestore.instance
+          .collection('users')
+          .doc(_tutorId);
+      final bookingRef = FirebaseFirestore.instance
+          .collection('bookings')
+          .doc(bookingId);
 
       await FirebaseFirestore.instance.collection('reviews').add({
         'bookingId': bookingId,
         'tutorId': _tutorId ?? '',
         'tutorName': _tutorName ?? '',
+        'studentId': user?.uid ?? '',
+        'studentName': studentName,
         'subject': _subject ?? '',
         'rating': _rating,
         'review': reviewText,
         'createdAt': FieldValue.serverTimestamp(),
       });
 
-      await bookingRef.update({
-        'reviewed': true,
-      });
+      await bookingRef.update({'reviewed': true});
 
       final tutorDoc = await tutorRef.get();
       final currentRating = tutorDoc.data()?['rating'] as num? ?? 0;
       final reviewCount = tutorDoc.data()?['reviewCount'] as int? ?? 0;
       final newReviewCount = reviewCount + 1;
-      final newAverageRating = ((currentRating * reviewCount) + _rating) / newReviewCount;
+      final newAverageRating =
+          ((currentRating * reviewCount) + _rating) / newReviewCount;
 
       await tutorRef.update({
         'rating': newAverageRating,
@@ -170,7 +195,9 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
 
       if (!mounted) return;
       setState(() {
-        _pendingReviewBookings.removeWhere((booking) => booking['bookingId'] == bookingId);
+        _pendingReviewBookings.removeWhere(
+          (booking) => booking['bookingId'] == bookingId,
+        );
         if (_pendingReviewBookings.isNotEmpty) {
           final nextBooking = _pendingReviewBookings.first;
           _selectedBookingId = nextBooking['bookingId'] as String?;
@@ -242,12 +269,16 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
                   initialValue: _selectedBookingId,
                   decoration: InputDecoration(
                     labelText: 'Select tutor',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   items: _pendingReviewBookings.map((booking) {
                     return DropdownMenuItem<String>(
                       value: booking['bookingId'] as String?,
-                      child: Text(booking['tutorName'] as String? ?? 'Unknown Tutor'),
+                      child: Text(
+                        booking['tutorName'] as String? ?? 'Unknown Tutor',
+                      ),
                     );
                   }).toList(),
                   onChanged: (bookingId) {
@@ -268,12 +299,16 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  _tutorName != null && _tutorName!.isNotEmpty ? 'Tutor: $_tutorName' : 'Tutor: Unknown',
+                  _tutorName != null && _tutorName!.isNotEmpty
+                      ? 'Tutor: $_tutorName'
+                      : 'Tutor: Unknown',
                   style: const TextStyle(color: Colors.black54, fontSize: 16),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  _subject != null && _subject!.isNotEmpty ? 'Subject: $_subject' : 'Subject: Not specified',
+                  _subject != null && _subject!.isNotEmpty
+                      ? 'Subject: $_subject'
+                      : 'Subject: Not specified',
                   style: const TextStyle(color: Colors.black54, fontSize: 16),
                 ),
               ],
@@ -299,7 +334,10 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
               const SizedBox(height: 16),
               Text(
                 'Review',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -320,7 +358,9 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6200EE),
                     padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: Text(
                     _isSubmitting ? 'Submitting...' : 'Submit Review',

@@ -42,6 +42,7 @@ class BookingInfo {
 
 class _StudentDashboardState extends State<StudentDashboard> {
   static const Duration _bookingHistoryVisibleDuration = Duration(hours: 24);
+  static const Duration _notificationVisibleDuration = Duration(hours: 24);
   static const Set<String> _historyStatuses = {
     'completed',
     'rejected',
@@ -190,6 +191,39 @@ class _StudentDashboardState extends State<StudentDashboard> {
 
     return DateTime.now().difference(historyAt) >=
         _bookingHistoryVisibleDuration;
+  }
+
+  bool _isExpiredNotification(Map<String, dynamic> data) {
+    final createdAt = data['createdAt'];
+    if (createdAt is! Timestamp) {
+      return false;
+    }
+
+    return DateTime.now().difference(createdAt.toDate()) >=
+        _notificationVisibleDuration;
+  }
+
+  Future<void> _markVisibleNotificationsRead(
+    String userId,
+    List<QueryDocumentSnapshot> docs,
+  ) async {
+    final batch = FirebaseFirestore.instance.batch();
+    var writeCount = 0;
+
+    for (final doc in docs) {
+      final data = doc.data() as Map<String, dynamic>;
+      if (_isExpiredNotification(data)) {
+        batch.delete(doc.reference);
+        writeCount++;
+      } else if (data['read'] != true) {
+        batch.update(doc.reference, {'read': true});
+        writeCount++;
+      }
+    }
+
+    if (writeCount > 0) {
+      await batch.commit();
+    }
   }
 
   @override
@@ -917,14 +951,20 @@ class _StudentDashboardState extends State<StudentDashboard> {
           .orderBy('createdAt', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
-        final unreadCount =
-            snapshot.data?.docs.where((doc) {
-              final data = doc.data() as Map<String, dynamic>;
-              return data['read'] != true;
-            }).length ??
-            0;
+        final docs = snapshot.data?.docs ?? [];
+        final visibleDocs = docs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return !_isExpiredNotification(data);
+        }).toList();
+        final unreadCount = visibleDocs.where((doc) {
+          final data = doc.data() as Map<String, dynamic>;
+          return data['read'] != true;
+        }).length;
 
         return PopupMenuButton<String>(
+          onOpened: () {
+            unawaited(_markVisibleNotificationsRead(user.uid, docs));
+          },
           icon: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -974,8 +1014,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
               ];
             }
 
-            final docs = snapshot.data?.docs ?? [];
-            if (docs.isEmpty) {
+            if (visibleDocs.isEmpty) {
               return const [
                 PopupMenuItem<String>(
                   value: 'empty',
@@ -984,7 +1023,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
               ];
             }
 
-            return docs.map((doc) {
+            return visibleDocs.map((doc) {
               final data = doc.data() as Map<String, dynamic>;
               final title = data['title']?.toString() ?? 'Notification';
               final body = data['body']?.toString() ?? '';

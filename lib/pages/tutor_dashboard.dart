@@ -4,7 +4,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'forum_page.dart';
-import 'tutorProfile_page.dart';
+import 'tutorReview_page.dart';
+import 'tutordrawer_page.dart';
 import '../services/notification_service.dart';
 
 class TutorDashboard extends StatefulWidget {
@@ -248,6 +249,7 @@ class _TutorDashboardState extends State<TutorDashboard> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.grey[50],
+      drawer: const TutorDrawerPage(),
       appBar: AppBar(
         backgroundColor: const Color(0xFF6200EE),
         elevation: 0,
@@ -259,7 +261,7 @@ class _TutorDashboardState extends State<TutorDashboard> {
               child: Icon(Icons.person, color: Color(0xFF6200EE), size: 18),
             ),
             onPressed: () {
-              // Open drawer or profile
+              Scaffold.of(context).openDrawer();
             },
           ),
         ),
@@ -275,7 +277,7 @@ class _TutorDashboardState extends State<TutorDashboard> {
           ? _buildBookingsTab()
           : _selectedIndex == 2
           ? _buildForumTab()
-          : _buildProfileTab(),
+          : _buildReviewsTab(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -301,9 +303,9 @@ class _TutorDashboardState extends State<TutorDashboard> {
             label: 'Forum',
           ),
           BottomNavigationBarItem(
-            icon: Icon(Icons.person_outlined),
-            activeIcon: Icon(Icons.person),
-            label: 'Profile',
+            icon: Icon(Icons.rate_review_outlined),
+            activeIcon: Icon(Icons.rate_review),
+            label: 'Reviews',
           ),
         ],
       ),
@@ -1076,8 +1078,8 @@ class _TutorDashboardState extends State<TutorDashboard> {
     );
   }
 
-  Widget _buildProfileTab() {
-    return const TutorProfilePage();
+  Widget _buildReviewsTab() {
+    return const TutorReviewPage();
   }
 
   Widget _buildNotificationMenu() {
