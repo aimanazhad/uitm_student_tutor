@@ -60,6 +60,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
   int _sessionCount = 0;
   int _subjectCount = 0;
   BookingInfo? _liveBooking;
+  BookingInfo? _nextBooking;
   List<BookingInfo> _bookingHistory = [];
   StreamSubscription<QuerySnapshot>? _bookingSubscription;
 
@@ -97,6 +98,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
         .listen((snapshot) {
           final bookingHistory = <BookingInfo>[];
           BookingInfo? liveBooking;
+          BookingInfo? nextBooking;
           var approvedSessionCount = 0;
           final approvedSubjects = <String>{};
 
@@ -150,11 +152,17 @@ class _StudentDashboardState extends State<StudentDashboard> {
             if (liveBooking == null && status == 'live') {
               liveBooking = bookingInfo;
             }
+
+            if (nextBooking == null &&
+                (status == 'pending' || status == 'confirmed')) {
+              nextBooking = bookingInfo;
+            }
           }
 
           if (!mounted) return;
           setState(() {
             _liveBooking = liveBooking;
+            _nextBooking = nextBooking;
             _bookingHistory = bookingHistory;
             _sessionCount = approvedSessionCount;
             _subjectCount = approvedSubjects.length;
@@ -403,7 +411,33 @@ class _StudentDashboardState extends State<StudentDashboard> {
 
           if (_liveBooking != null) const SizedBox(height: 24),
 
-          if (_liveBooking == null)
+          if (_nextBooking != null && _liveBooking == null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Next Session',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _buildNextSessionCard(
+                    tutorName: _nextBooking!.tutorName,
+                    subject: _nextBooking!.subject,
+                    dateLabel: _nextBooking!.dateLabel,
+                    status: _nextBooking!.status,
+                    avatar: _nextBooking!.avatar,
+                  ),
+                ],
+              ),
+            ),
+
+          if (_nextBooking != null && _liveBooking == null) const SizedBox(height: 24),
+
+          if (_liveBooking == null && _nextBooking == null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Container(
@@ -588,6 +622,106 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   ),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNextSessionCard({
+    required String tutorName,
+    required String subject,
+    required String dateLabel,
+    required String status,
+    required String avatar,
+  }) {
+    final statusColor = status == 'confirmed'
+        ? Colors.green
+        : status == 'pending'
+        ? Colors.orange
+        : Colors.blue;
+    final statusLabel = status[0].toUpperCase() + status.substring(1);
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: statusColor.withValues(alpha: 0.15),
+            blurRadius: 15,
+            spreadRadius: 1,
+          ),
+        ],
+        border: Border.all(
+          color: statusColor.withValues(alpha: 0.2),
+          width: 1.5,
+        ),
+      ),
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  statusColor.withValues(alpha: 0.8),
+                  statusColor.withValues(alpha: 0.5),
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Text(
+                avatar,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  tutorName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subject,
+                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  dateLabel,
+                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            decoration: BoxDecoration(
+              color: statusColor.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Text(
+              statusLabel,
+              style: TextStyle(
+                color: statusColor,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
             ),
           ),
         ],
