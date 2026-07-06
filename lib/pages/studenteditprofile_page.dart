@@ -93,8 +93,10 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: isDarkMode ? const Color(0xFF121212) : Colors.grey[50],
       appBar: AppBar(
         backgroundColor: const Color(0xFF6200EE),
         elevation: 0,
@@ -152,7 +154,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: Colors.grey[700],
+                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
                       ),
                     ),
                   ),
@@ -161,7 +163,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                     controller: _nameController,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.grey[300],
+                      fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[300],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide.none,
@@ -170,7 +172,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                         horizontal: 12,
                         vertical: 12,
                       ),
+                      hintStyle: TextStyle(color: Theme.of(context).hintColor),
                     ),
+                    style: TextStyle(color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87),
                   ),
 
                   const SizedBox(height: 20),
@@ -183,7 +187,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: Colors.grey[700],
+                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
                       ),
                     ),
                   ),
@@ -192,7 +196,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                     controller: _matricController,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.grey[300],
+                      fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[300],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide.none,
@@ -201,7 +205,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                         horizontal: 12,
                         vertical: 12,
                       ),
+                      hintStyle: TextStyle(color: Theme.of(context).hintColor),
                     ),
+                    style: TextStyle(color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87),
                   ),
 
                   const SizedBox(height: 20),
@@ -214,7 +220,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: Colors.grey[700],
+                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
                       ),
                     ),
                   ),
@@ -223,7 +229,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                     controller: _phoneController,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.grey[300],
+                      fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[300],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide.none,
@@ -232,7 +238,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                         horizontal: 12,
                         vertical: 12,
                       ),
+                      hintStyle: TextStyle(color: Theme.of(context).hintColor),
                     ),
+                    style: TextStyle(color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87),
                   ),
 
                   const SizedBox(height: 32),

@@ -73,8 +73,10 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: isDarkMode ? const Color(0xFF121212) : Colors.grey[50],
       appBar: AppBar(
         backgroundColor: const Color(0xFF6200EE),
         elevation: 0,
@@ -100,6 +102,7 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                         letterSpacing: 2,
+                        color: isDarkMode ? const Color(0xFFB0B0B0) : null,
                       ),
                     ),
                   ),
@@ -135,11 +138,11 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                   // Profile Information Card
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
+                          color: isDarkMode ? Colors.black.withOpacity(0.6) : Colors.black.withValues(alpha: 0.05),
                           blurRadius: 10,
                         ),
                       ],
@@ -148,19 +151,19 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _buildProfileField('Name:', name),
+                        _buildProfileField('Name:', name, isDarkMode),
                         const SizedBox(height: 16),
-                        _buildProfileField('Matric:', matric),
+                        _buildProfileField('Matric:', matric, isDarkMode),
                         const SizedBox(height: 16),
-                        _buildProfileField('Email:', email),
+                        _buildProfileField('Email:', email, isDarkMode),
                         const SizedBox(height: 16),
-                        _buildProfileField('Phone No:', phoneNumber),
+                        _buildProfileField('Phone No:', phoneNumber, isDarkMode),
                         const SizedBox(height: 16),
-                        _buildProfileField('Specialization:', specialization),
+                        _buildProfileField('Specialization:', specialization, isDarkMode),
                         const SizedBox(height: 16),
-                        _buildProfileField('Bio:', bio),
+                        _buildProfileField('Bio:', bio, isDarkMode),
                         const SizedBox(height: 16),
-                        _buildProfileField('Status:', status),
+                        _buildProfileField('Status:', status, isDarkMode),
                         const SizedBox(height: 20),
                         // Stats Row
                         Row(
@@ -250,25 +253,25 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
     );
   }
 
-  Widget _buildProfileField(String label, String value) {
+  Widget _buildProfileField(String label, String value, bool isDarkMode) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 14,
-            color: Colors.grey,
+            color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey,
           ),
         ),
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 16,
-            color: Colors.black87,
+            color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
           ),
         ),
       ],

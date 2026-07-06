@@ -236,7 +236,10 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: isDarkMode ? const Color(0xFF121212) : null,
       appBar: AppBar(
         backgroundColor: const Color(0xFF6200EE),
         title: const Text(
@@ -260,17 +263,22 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
               ),
               const SizedBox(height: 8),
               if (_pendingReviewBookings.isEmpty)
-                const Text(
+                Text(
                   'No tutors are waiting for a review right now.',
-                  style: TextStyle(color: Colors.black54, fontSize: 16),
+                  style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54, fontSize: 16),
                 )
               else ...[
                 DropdownButtonFormField<String>(
                   initialValue: _selectedBookingId,
+                  dropdownColor: isDarkMode ? const Color(0xFF1E1E1E) : null,
                   decoration: InputDecoration(
                     labelText: 'Select tutor',
+                    labelStyle: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : null),
+                    filled: true,
+                    fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
+                      borderSide: BorderSide(color: isDarkMode ? const Color(0xFF404040) : Colors.transparent),
                     ),
                   ),
                   items: _pendingReviewBookings.map((booking) {
@@ -302,14 +310,14 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
                   _tutorName != null && _tutorName!.isNotEmpty
                       ? 'Tutor: $_tutorName'
                       : 'Tutor: Unknown',
-                  style: const TextStyle(color: Colors.black54, fontSize: 16),
+                  style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54, fontSize: 16),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   _subject != null && _subject!.isNotEmpty
                       ? 'Subject: $_subject'
                       : 'Subject: Not specified',
-                  style: const TextStyle(color: Colors.black54, fontSize: 16),
+                  style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54, fontSize: 16),
                 ),
               ],
               const SizedBox(height: 24),
@@ -345,10 +353,15 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
                 maxLines: 5,
                 decoration: InputDecoration(
                   hintText: 'Tell us about the tutoring session',
+                  hintStyle: TextStyle(color: Theme.of(context).hintColor),
+                  filled: true,
+                  fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide(color: isDarkMode ? const Color(0xFF404040) : Colors.transparent),
                   ),
                 ),
+                style: TextStyle(color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87),
               ),
               const SizedBox(height: 24),
               SizedBox(

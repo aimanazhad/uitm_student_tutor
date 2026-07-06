@@ -147,7 +147,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
                     decoration: InputDecoration(
                       hintText: 'Search tutor name or subject...',
                       hintStyle: TextStyle(
-                        color: isDarkMode ? const Color(0xFF808080) : Colors.grey[500],
+                        color: Theme.of(context).hintColor,
                       ),
                       prefixIcon: const Icon(Icons.search, color: Color(0xFF6200EE)),
                       border: OutlineInputBorder(

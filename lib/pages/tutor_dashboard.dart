@@ -804,19 +804,21 @@ class _TutorDashboardState extends State<TutorDashboard> {
   }
 
   Widget _buildBookingsTab() {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Student Bookings',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDarkMode ? const Color(0xFFE0E0E0) : null),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Manage your student booking requests and sessions here.',
-            style: TextStyle(color: Colors.black54),
+            style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54),
           ),
           const SizedBox(height: 24),
           const Text(
@@ -829,10 +831,13 @@ class _TutorDashboardState extends State<TutorDashboard> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Text('No pending booking requests at the moment.'),
+              child: Text(
+                'No pending booking requests at the moment.',
+                style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : null),
+              ),
             )
           else
             Column(
@@ -871,10 +876,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: const Text('There are no bookings yet.'),
+              child: Text('There are no bookings yet.', style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : null)),
             )
           else
             Column(
