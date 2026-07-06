@@ -334,9 +334,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
         children: [
           // Welcome Banner
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF6200EE), Color(0xFF03DAC6)],
+                colors: [const Color(0xFF6200EE), const Color(0xFF03DAC6).withValues(alpha: 0.8)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -444,8 +444,15 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF1E1E1E)
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF404040)
+                        : Colors.grey.shade200,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.05),
@@ -463,9 +470,13 @@ class _StudentDashboardState extends State<StudentDashboard> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Your next session will appear here once you request a booking.',
-                      style: TextStyle(color: Colors.black54),
+                      style: TextStyle(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFFB0B0B0)
+                            : Colors.black54,
+                      ),
                     ),
                   ],
                 ),
@@ -489,7 +500,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
     return Expanded(
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF1E1E1E)
+              : Colors.white,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
@@ -497,6 +510,11 @@ class _StudentDashboardState extends State<StudentDashboard> {
               blurRadius: 10,
             ),
           ],
+          border: Border.all(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF404040)
+                : Colors.grey.shade200,
+          ),
         ),
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -512,12 +530,23 @@ class _StudentDashboardState extends State<StudentDashboard> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFFE0E0E0)
+                    : Colors.black,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               title,
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFFB0B0B0)
+                    : Colors.grey[600],
+              ),
             ),
           ],
         ),
@@ -642,10 +671,11 @@ class _StudentDashboardState extends State<StudentDashboard> {
         ? Colors.orange
         : Colors.blue;
     final statusLabel = status[0].toUpperCase() + status.substring(1);
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -691,20 +721,27 @@ class _StudentDashboardState extends State<StudentDashboard> {
               children: [
                 Text(
                   tutorName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
+                    color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subject,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  style: TextStyle(
+                    color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   dateLabel,
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                  style: TextStyle(
+                    color: isDarkMode ? const Color(0xFF808080) : Colors.grey[500],
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -740,25 +777,36 @@ class _StudentDashboardState extends State<StudentDashboard> {
     final previousSessions = _bookingHistory
         .where((booking) => _isHistoryStatus(booking.status))
         .toList();
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Your Bookings',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+            ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Book a class for your subject and manage your request here.',
-            style: TextStyle(color: Colors.black54),
+            style: TextStyle(
+              color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54,
+            ),
           ),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'Bookings',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+            ),
           ),
           const SizedBox(height: 12),
           if (activeBookings.isEmpty)
@@ -766,19 +814,29 @@ class _StudentDashboardState extends State<StudentDashboard> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+                ),
               ),
-              child: const Text(
+              child: Text(
                 'Your booking requests will appear here once tutors respond.',
+                style: TextStyle(
+                  color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                ),
               ),
             )
           else
             Column(children: activeBookings.map(_buildBookingCard).toList()),
           const SizedBox(height: 24),
-          const Text(
+          Text(
             'Previous Sessions',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+            ),
           ),
           const SizedBox(height: 12),
           if (previousSessions.isEmpty)
@@ -786,11 +844,17 @@ class _StudentDashboardState extends State<StudentDashboard> {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+                ),
               ),
-              child: const Text(
+              child: Text(
                 'Previous completed sessions will appear here after your tutor ends them.',
+                style: TextStyle(
+                  color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                ),
               ),
             )
           else
@@ -810,6 +874,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
         : booking.status == 'rejected'
         ? Colors.red
         : Colors.orange;
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -819,9 +884,11 @@ class _StudentDashboardState extends State<StudentDashboard> {
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.grey.shade200),
+            border: Border.all(
+              color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade200,
+            ),
           ),
           child: Row(
             children: [
@@ -835,9 +902,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 child: Center(
                   child: Text(
                     booking.avatar,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Colors.blue,
+                      color: isDarkMode ? Colors.blue[200] : Colors.blue,
                     ),
                   ),
                 ),
@@ -849,12 +916,25 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   children: [
                     Text(
                       booking.tutorName,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                      ),
                     ),
                     const SizedBox(height: 4),
-                    Text('Subject: ${booking.subject}'),
+                    Text(
+                      'Subject: ${booking.subject}',
+                      style: TextStyle(
+                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('Date: ${booking.dateLabel}'),
+                    Text(
+                      'Date: ${booking.dateLabel}',
+                      style: TextStyle(
+                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                      ),
+                    ),
                   ],
                 ),
               ),

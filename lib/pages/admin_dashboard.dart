@@ -155,18 +155,34 @@ class _AdminDashboardState extends State<AdminDashboard> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.blue[50],
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.blue.withValues(alpha: 0.15)
+                      : Colors.blue[50],
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.blue[200]!),
+                  border: Border.all(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? Colors.blue.withValues(alpha: 0.3)
+                        : Colors.blue[200]!,
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, color: Colors.blue[700]),
+                    Icon(
+                      Icons.info_outline,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.blue[300]
+                          : Colors.blue[700],
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         '${requests.length} pending request${requests.length != 1 ? 's' : ''} awaiting approval',
-                        style: TextStyle(color: Colors.blue[900], fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.blue[200]
+                              : Colors.blue[900],
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -187,11 +203,16 @@ class _AdminDashboardState extends State<AdminDashboard> {
   }
 
   Widget _buildRequestCard(BuildContext context, TutorRequest request) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -238,9 +259,12 @@ class _AdminDashboardState extends State<AdminDashboard> {
                         children: [
                           Text(
                             request.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
+                              color: isDarkMode
+                                  ? const Color(0xFFE0E0E0)
+                                  : Colors.black87,
                             ),
                           ),
                           const SizedBox(height: 4),

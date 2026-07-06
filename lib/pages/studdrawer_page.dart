@@ -35,6 +35,8 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Drawer(
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
@@ -49,37 +51,44 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
             decoration: const BoxDecoration(
               color: Color(0xFF6200EE),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                const CircleAvatar(
-                  radius: 28,
-                  backgroundColor: Colors.white,
-                  child: Icon(Icons.person, color: Color(0xFF6200EE), size: 28),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _userName,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const CircleAvatar(
+                    radius: 28,
+                    backgroundColor: Colors.white,
+                    child: Icon(Icons.person, color: Color(0xFF6200EE), size: 28),
                   ),
-                ),
-                Text(
-                  'Quick access to your account',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 13,
+                  const SizedBox(height: 12),
+                  Text(
+                    _userName,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-              ],
+                  Text(
+                    'Quick access to your account',
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.person_outline, color: Color(0xFF6200EE)),
-            title: const Text('Profile'),
+            title: Text(
+              'Profile',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -90,7 +99,12 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
           ),
           ListTile(
             leading: const Icon(Icons.search_outlined, color: Color(0xFF6200EE)),
-            title: const Text('Find Tutor'),
+            title: Text(
+              'Find Tutor',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.push(
@@ -101,7 +115,12 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
           ),
           ListTile(
             leading: const Icon(Icons.calendar_today_outlined, color: Color(0xFF6200EE)),
-            title: const Text('Bookings'),
+            title: Text(
+              'Bookings',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.pushNamed(context, '/student-booking');
@@ -109,7 +128,12 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
           ),
           ListTile(
             leading: const Icon(Icons.rate_review_outlined, color: Color(0xFF6200EE)),
-            title: const Text('Review Tutor'),
+            title: Text(
+              'Review Tutor',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.pushNamed(context, '/student-review');
@@ -118,7 +142,12 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.redAccent),
-            title: const Text('Logout'),
+            title: Text(
+              'Logout',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);

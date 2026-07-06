@@ -84,6 +84,8 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
   }
 
   void _showReviewDetails(_TutorReview review) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -92,78 +94,97 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
       ),
       builder: (context) {
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(2),
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDarkMode ? const Color(0xFF121212) : Colors.white,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: isDarkMode ? const Color(0xFF404040) : Colors.grey[300],
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 28,
-                      backgroundColor: const Color(0xFF6200EE),
-                      child: Text(
-                        review.initials,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
+                  const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 28,
+                        backgroundColor: const Color(0xFF6200EE),
+                        child: Text(
+                          review.initials,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            review.studentName,
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              review.studentName,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+                              ),
                             ),
-                          ),
-                          Text(
-                            review.subject,
-                            style: TextStyle(color: Colors.grey[600]),
-                          ),
-                        ],
+                            Text(
+                              review.subject,
+                              style: TextStyle(
+                                color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    _RatingBadge(rating: review.rating),
-                  ],
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'Comment',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  review.comment.isNotEmpty
-                      ? review.comment
-                      : 'No comment provided.',
-                  style: TextStyle(color: Colors.grey[800], height: 1.4),
-                ),
-                if (review.dateLabel.isNotEmpty) ...[
+                      _RatingBadge(rating: review.rating),
+                    ],
+                  ),
                   const SizedBox(height: 20),
                   Text(
-                    review.dateLabel,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                    'Comment',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+                    ),
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    review.comment.isNotEmpty
+                        ? review.comment
+                        : 'No comment provided.',
+                    style: TextStyle(
+                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[800],
+                      height: 1.4,
+                    ),
+                  ),
+                  if (review.dateLabel.isNotEmpty) ...[
+                    const SizedBox(height: 20),
+                    Text(
+                      review.dateLabel,
+                      style: TextStyle(
+                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         );
@@ -173,6 +194,8 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return RefreshIndicator(
       color: const Color(0xFF6200EE),
       onRefresh: () async => _refreshReviews(),
@@ -188,11 +211,12 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
           if (snapshot.hasError) {
             return ListView(
               padding: const EdgeInsets.all(20),
-              children: const [
+              children: [
                 _EmptyReviewsMessage(
                   icon: Icons.error_outline,
                   title: 'Unable to load reviews',
                   subtitle: 'Please try again later.',
+                  isDarkMode: isDarkMode,
                 ),
               ],
             );
@@ -202,12 +226,13 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
           if (reviews.isEmpty) {
             return ListView(
               padding: const EdgeInsets.all(20),
-              children: const [
+              children: [
                 _EmptyReviewsMessage(
                   icon: Icons.rate_review_outlined,
                   title: 'No reviews yet',
                   subtitle:
                       'Student reviews will appear here after they submit feedback.',
+                  isDarkMode: isDarkMode,
                 ),
               ],
             );
@@ -216,20 +241,27 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
           return ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              const Text(
+              Text(
                 'Student Reviews',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+                ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Tap a review to read the full student comment.',
-                style: TextStyle(color: Colors.black54),
+                style: TextStyle(
+                  color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54,
+                ),
               ),
               const SizedBox(height: 20),
               ...reviews.map(
                 (review) => _ReviewCard(
                   review: review,
                   onTap: () => _showReviewDetails(review),
+                  isDarkMode: isDarkMode,
                 ),
               ),
             ],
@@ -277,8 +309,13 @@ class _TutorReview {
 class _ReviewCard extends StatelessWidget {
   final _TutorReview review;
   final VoidCallback onTap;
+  final bool isDarkMode;
 
-  const _ReviewCard({required this.review, required this.onTap});
+  const _ReviewCard({
+    required this.review,
+    required this.onTap,
+    required this.isDarkMode,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -289,9 +326,11 @@ class _ReviewCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(
+            color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade200,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.04),
@@ -319,7 +358,10 @@ class _ReviewCard extends StatelessWidget {
                 children: [
                   Text(
                     review.studentName,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -328,12 +370,18 @@ class _ReviewCard extends StatelessWidget {
                         : 'No comment provided.',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.grey[700], fontSize: 13),
+                    style: TextStyle(
+                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
+                      fontSize: 13,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     review.subject,
-                    style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                    style: TextStyle(
+                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[500],
+                      fontSize: 12,
+                    ),
                   ),
                 ],
               ),
@@ -379,11 +427,13 @@ class _EmptyReviewsMessage extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final bool isDarkMode;
 
   const _EmptyReviewsMessage({
     required this.icon,
     required this.title,
     required this.subtitle,
+    required this.isDarkMode,
   });
 
   @override
@@ -392,9 +442,11 @@ class _EmptyReviewsMessage extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(
+          color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade200,
+        ),
       ),
       child: Column(
         children: [
@@ -402,13 +454,19 @@ class _EmptyReviewsMessage extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             title,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
             subtitle,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.black54),
+            style: TextStyle(
+              color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54,
+            ),
           ),
         ],
       ),

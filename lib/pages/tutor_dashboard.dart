@@ -344,9 +344,9 @@ class _TutorDashboardState extends State<TutorDashboard> {
         children: [
           // Welcome Banner
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF6200EE), Color(0xFF03DAC6)],
+                colors: [const Color(0xFF6200EE), const Color(0xFF03DAC6).withValues(alpha: 0.8)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -483,8 +483,15 @@ class _TutorDashboardState extends State<TutorDashboard> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF1E1E1E)
+                      : Colors.white,
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF404040)
+                        : Colors.grey.shade200,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.05),
@@ -529,7 +536,9 @@ class _TutorDashboardState extends State<TutorDashboard> {
     return Expanded(
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF1E1E1E)
+              : Colors.white,
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
@@ -537,6 +546,11 @@ class _TutorDashboardState extends State<TutorDashboard> {
               blurRadius: 10,
             ),
           ],
+          border: Border.all(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF404040)
+                : Colors.grey.shade200,
+          ),
         ),
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -552,12 +566,23 @@ class _TutorDashboardState extends State<TutorDashboard> {
             const SizedBox(height: 8),
             Text(
               value,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFFE0E0E0)
+                    : Colors.black,
+              ),
             ),
             const SizedBox(height: 4),
             Text(
               title,
-              style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFFB0B0B0)
+                    : Colors.grey[600],
+              ),
             ),
           ],
         ),
@@ -572,10 +597,15 @@ class _TutorDashboardState extends State<TutorDashboard> {
     required String status,
     required String avatar,
   }) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade200,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -612,20 +642,27 @@ class _TutorDashboardState extends State<TutorDashboard> {
               children: [
                 Text(
                   studentName,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
+                    color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subject,
-                  style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  style: TextStyle(
+                    color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                    fontSize: 14,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   date,
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                  style: TextStyle(
+                    color: isDarkMode ? const Color(0xFF808080) : Colors.grey[500],
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),

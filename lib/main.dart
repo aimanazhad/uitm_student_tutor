@@ -23,6 +23,7 @@ import 'pages/forget_password.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await loadThemePreference();
 
   runApp(const MyApp());
 }
@@ -37,21 +38,8 @@ class MyApp extends StatelessWidget {
       builder: (context, mode, _) {
         return MaterialApp(
           title: 'UITM Student Tutor',
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF6200EE),
-              brightness: Brightness.light,
-            ),
-            useMaterial3: true,
-          ),
-          darkTheme: ThemeData(
-            brightness: Brightness.dark,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF6200EE),
-              brightness: Brightness.dark,
-            ),
-            useMaterial3: true,
-          ),
+          theme: createLightTheme(),
+          darkTheme: createDarkTheme(),
           themeMode: mode,
           home: const SplashPage(),
           debugShowCheckedModeBanner: false,

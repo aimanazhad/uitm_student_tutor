@@ -37,6 +37,8 @@ class _TutorDrawerPageState extends State<TutorDrawerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Drawer(
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.only(
@@ -81,7 +83,12 @@ class _TutorDrawerPageState extends State<TutorDrawerPage> {
           ),
           ListTile(
             leading: const Icon(Icons.person_outline, color: Color(0xFF6200EE)),
-            title: const Text('Profile'),
+            title: Text(
+              'Profile',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.pushNamed(context, '/tutor-profile');
@@ -90,7 +97,12 @@ class _TutorDrawerPageState extends State<TutorDrawerPage> {
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout, color: Colors.redAccent),
-            title: const Text('Logout'),
+            title: Text(
+              'Logout',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
             onTap: () {
               Navigator.pop(context);
               Navigator.pushNamedAndRemoveUntil(

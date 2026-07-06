@@ -116,8 +116,10 @@ class _FindTutorPageState extends State<FindTutorPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: isDarkMode ? const Color(0xFF121212) : Colors.grey[50],
       appBar: AppBar(
         backgroundColor: const Color(0xFF6200EE),
         elevation: 0,
@@ -144,6 +146,9 @@ class _FindTutorPageState extends State<FindTutorPage> {
                     controller: _searchController,
                     decoration: InputDecoration(
                       hintText: 'Search tutor name or subject...',
+                      hintStyle: TextStyle(
+                        color: isDarkMode ? const Color(0xFF808080) : Colors.grey[500],
+                      ),
                       prefixIcon: const Icon(Icons.search, color: Color(0xFF6200EE)),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -151,14 +156,19 @@ class _FindTutorPageState extends State<FindTutorPage> {
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.grey[300]!),
+                        borderSide: BorderSide(
+                          color: isDarkMode ? const Color(0xFF404040) : Colors.grey[300]!,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: Color(0xFF6200EE), width: 2),
                       ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+                    ),
+                    style: TextStyle(
+                      color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
                     ),
                     onChanged: (value) {
                       _filterTutors();
@@ -171,6 +181,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
                     'Filter by Subject',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
+                      color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -190,14 +201,24 @@ class _FindTutorPageState extends State<FindTutorPage> {
                               });
                               _filterTutors();
                             },
-                            backgroundColor: Colors.white,
+                            backgroundColor: isDarkMode
+                                ? const Color(0xFF1E1E1E)
+                                : Colors.white,
                             selectedColor: const Color(0xFF6200EE),
                             labelStyle: TextStyle(
-                              color: isSelected ? Colors.white : Colors.black87,
+                              color: isSelected
+                                  ? Colors.white
+                                  : (isDarkMode
+                                      ? const Color(0xFFE0E0E0)
+                                      : Colors.black87),
                               fontWeight: FontWeight.w500,
                             ),
                             side: BorderSide(
-                              color: isSelected ? const Color(0xFF6200EE) : Colors.grey[300]!,
+                              color: isSelected
+                                  ? const Color(0xFF6200EE)
+                                  : (isDarkMode
+                                      ? const Color(0xFF404040)
+                                      : Colors.grey[300]!),
                             ),
                           ),
                         );
@@ -214,7 +235,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
               child: Text(
                 'Found ${_filteredTutors.length} tutor${_filteredTutors.length != 1 ? 's' : ''}',
                 style: TextStyle(
-                  color: Colors.grey[600],
+                  color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -241,17 +262,21 @@ class _FindTutorPageState extends State<FindTutorPage> {
                       Icon(
                         Icons.search_off_outlined,
                         size: 64,
-                        color: Colors.grey[300],
+                        color: isDarkMode ? const Color(0xFF404040) : Colors.grey[300],
                       ),
                       const SizedBox(height: 16),
                       Text(
                         'No tutors found',
-                        style: Theme.of(context).textTheme.headlineSmall,
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                          color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Try adjusting your search criteria',
-                        style: TextStyle(color: Colors.grey[600]),
+                        style: TextStyle(
+                          color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                        ),
                       ),
                     ],
                   ),
@@ -279,11 +304,16 @@ class _FindTutorPageState extends State<FindTutorPage> {
   }
 
   Widget _buildTutorCard(Map<String, dynamic> tutor) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -332,22 +362,25 @@ class _FindTutorPageState extends State<FindTutorPage> {
                     children: [
                       Text(
                         tutor['name'],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
+                          color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.blue[50],
+                          color: isDarkMode
+                              ? Colors.blue.withValues(alpha: 0.2)
+                              : Colors.blue[50],
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           tutor['subject'],
                           style: TextStyle(
-                            color: Colors.blue[700],
+                            color: isDarkMode ? Colors.blue[200] : Colors.blue[700],
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -356,12 +389,14 @@ class _FindTutorPageState extends State<FindTutorPage> {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(Icons.star, color: Colors.amber, size: 16),
+                          const Icon(Icons.star, color: Colors.amber, size: 16),
                           const SizedBox(width: 4),
                           Text(
                             '${tutor['rating']} (${tutor['reviewCount']} reviews)',
                             style: TextStyle(
-                              color: Colors.grey[700],
+                              color: isDarkMode
+                                  ? const Color(0xFFB0B0B0)
+                                  : Colors.grey[700],
                               fontSize: 12,
                             ),
                           ),
@@ -381,7 +416,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: Colors.grey[700],
+                color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
                 fontSize: 13,
               ),
             ),
@@ -394,13 +429,19 @@ class _FindTutorPageState extends State<FindTutorPage> {
                 Expanded(
                   child: Row(
                     children: [
-                      Icon(Icons.school_outlined, size: 14, color: Colors.grey[600]),
+                      Icon(
+                        Icons.school_outlined,
+                        size: 14,
+                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                      ),
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
                           'Experience: ${tutor['experience']}',
                           style: TextStyle(
-                            color: Colors.grey[600],
+                            color: isDarkMode
+                                ? const Color(0xFFB0B0B0)
+                                : Colors.grey[600],
                             fontSize: 12,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -453,6 +494,8 @@ class _FindTutorPageState extends State<FindTutorPage> {
   }
 
   void _showTutorProfile(Map<String, dynamic> tutor) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -461,6 +504,10 @@ class _FindTutorPageState extends State<FindTutorPage> {
       ),
       builder: (context) => Container(
         padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: isDarkMode ? const Color(0xFF121212) : Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -470,7 +517,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: isDarkMode ? const Color(0xFF404040) : Colors.grey[300],
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -507,26 +554,30 @@ class _FindTutorPageState extends State<FindTutorPage> {
                     children: [
                       Text(
                         tutor['name'],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
+                          color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
                         ),
                       ),
                       Text(
                         tutor['subject'],
                         style: TextStyle(
-                          color: Colors.grey[600],
+                          color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
                           fontSize: 14,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(Icons.star, color: Colors.amber, size: 16),
+                          const Icon(Icons.star, color: Colors.amber, size: 16),
                           const SizedBox(width: 4),
                           Text(
                             '${tutor['rating']} (${tutor['reviewCount']} reviews)',
-                            style: TextStyle(color: Colors.grey[700], fontSize: 12),
+                            style: TextStyle(
+                              color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -540,17 +591,20 @@ class _FindTutorPageState extends State<FindTutorPage> {
               'About',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.bold,
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               tutor['bio'],
-              style: TextStyle(color: Colors.grey[700]),
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
+              ),
             ),
             const SizedBox(height: 16),
-            _buildDetailRow('Experience', tutor['experience']),
-            _buildDetailRow('Hourly Rate', 'RM ${tutor['price'].toStringAsFixed(2)}/hour'),
-            _buildDetailRow('Phone', tutor['phone']),
+            _buildDetailRow('Experience', tutor['experience'], isDarkMode),
+            _buildDetailRow('Hourly Rate', 'RM ${tutor['price'].toStringAsFixed(2)}/hour', isDarkMode),
+            _buildDetailRow('Phone', tutor['phone'], isDarkMode),
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
@@ -574,7 +628,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
     );
   }
 
-  Widget _buildDetailRow(String label, String value) {
+  Widget _buildDetailRow(String label, String value, bool isDarkMode) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -582,11 +636,18 @@ class _FindTutorPageState extends State<FindTutorPage> {
         children: [
           Text(
             label,
-            style: TextStyle(color: Colors.grey[600], fontSize: 14),
+            style: TextStyle(
+              color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+              fontSize: 14,
+            ),
           ),
           Text(
             value,
-            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+            style: TextStyle(
+              color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+            ),
           ),
         ],
       ),

@@ -102,7 +102,10 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: isDarkMode ? const Color(0xFF121212) : null,
       appBar: AppBar(
         backgroundColor: const Color(0xFF6200EE),
         title: const Text('Booking Request'),
@@ -115,8 +118,11 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.05),
@@ -129,20 +135,27 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                 children: [
                   Text(
                     _studentName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
+                      color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Subject: $_subject',
-                    style: const TextStyle(fontSize: 16),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     'Requested: $_dateLabel',
-                    style: const TextStyle(fontSize: 16),
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                    ),
                   ),
                   const SizedBox(height: 6),
                   Text(
@@ -152,8 +165,8 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                       color: _status == 'pending'
                           ? Colors.orange
                           : _status == 'confirmed'
-                          ? Colors.green
-                          : Colors.red,
+                              ? Colors.green
+                              : Colors.red,
                     ),
                   ),
                 ],
@@ -164,12 +177,16 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.red.withValues(alpha: 0.08),
+                  color: isDarkMode
+                      ? const Color(0xFFB00020).withOpacity(0.12)
+                      : Colors.red.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   _errorMessage!,
-                  style: const TextStyle(color: Colors.red),
+                  style: TextStyle(
+                    color: isDarkMode ? const Color(0xFFFFB4AB) : Colors.red,
+                  ),
                 ),
               ),
             if (_errorMessage != null) const SizedBox(height: 16),
