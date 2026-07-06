@@ -98,9 +98,9 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.search_outlined, color: Color(0xFF6200EE)),
+            leading: const Icon(Icons.calendar_today_outlined, color: Color(0xFF6200EE)),
             title: Text(
-              'Find Tutor',
+              'Bookings',
               style: TextStyle(
                 color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
               ),
@@ -111,19 +111,6 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
                 context,
                 MaterialPageRoute(builder: (_) => const FindTutorPage()),
               );
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.calendar_today_outlined, color: Color(0xFF6200EE)),
-            title: Text(
-              'Bookings',
-              style: TextStyle(
-                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
-              ),
-            ),
-            onTap: () {
-              Navigator.pop(context);
-              Navigator.pushNamed(context, '/student-booking');
             },
           ),
           ListTile(
