@@ -57,11 +57,13 @@ class _SplashPageState extends State<SplashPage>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF6200EE), Color(0xFF3700B3)],
+            colors: Theme.of(context).brightness == Brightness.dark
+                ? [const Color(0xFF0F1724), const Color(0xFF111827)]
+                : const [Color(0xFF6200EE), Color(0xFF3700B3)],
           ),
         ),
         child: SafeArea(

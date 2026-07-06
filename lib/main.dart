@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'theme_mode_notifier.dart';
 import 'firebase_options.dart';
 import 'pages/admin_login.dart';
 import 'pages/admin_dashboard.dart';
@@ -31,18 +32,30 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'UITM Student Tutor',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6200EE),
-          brightness: Brightness.light,
-        ),
-        useMaterial3: true,
-      ),
-      home: const SplashPage(),
-      debugShowCheckedModeBanner: false,
-      routes: {
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: appThemeMode,
+      builder: (context, mode, _) {
+        return MaterialApp(
+          title: 'UITM Student Tutor',
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF6200EE),
+              brightness: Brightness.light,
+            ),
+            useMaterial3: true,
+          ),
+          darkTheme: ThemeData(
+            brightness: Brightness.dark,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: const Color(0xFF6200EE),
+              brightness: Brightness.dark,
+            ),
+            useMaterial3: true,
+          ),
+          themeMode: mode,
+          home: const SplashPage(),
+          debugShowCheckedModeBanner: false,
+          routes: {
         '/login': (context) => const LoginPage(),
         '/forget-password': (context) => const ForgetPasswordPage(),
         '/signup': (context) => const SignUpPage(),
@@ -69,6 +82,8 @@ class MyApp extends StatelessWidget {
         },
         '/admin-login': (context) => const AdminLoginPage(),
         '/admin-dashboard': (context) => const AdminDashboard(),
+          },
+        );
       },
     );
   }

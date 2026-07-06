@@ -7,6 +7,7 @@ import 'forum_page.dart';
 import 'tutorReview_page.dart';
 import 'tutordrawer_page.dart';
 import '../services/notification_service.dart';
+import '../theme_mode_notifier.dart';
 
 class TutorDashboard extends StatefulWidget {
   const TutorDashboard({super.key});
@@ -254,7 +255,7 @@ class _TutorDashboardState extends State<TutorDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: const TutorDrawerPage(),
       appBar: AppBar(
         backgroundColor: const Color(0xFF6200EE),
@@ -275,7 +276,25 @@ class _TutorDashboardState extends State<TutorDashboard> {
           'UITM Student Tutor',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        actions: [_buildNotificationMenu()],
+        actions: [
+          _buildNotificationMenu(),
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: appThemeMode,
+            builder: (context, mode, _) => IconButton(
+              icon: Icon(mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode),
+              onPressed: () {
+                toggleTheme();
+                final newMode = appThemeMode.value == ThemeMode.dark ? 'Dark' : 'Light';
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Switched to $newMode mode'),
+                    duration: const Duration(milliseconds: 800),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
       body: _selectedIndex == 0
           ? _buildHomeTab()

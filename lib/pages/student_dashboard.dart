@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'findtutor_page.dart';
 import 'studdrawer_page.dart';
 import 'forum_page.dart';
+import '../theme_mode_notifier.dart';
 
 class StudentDashboard extends StatefulWidget {
   const StudentDashboard({super.key});
@@ -236,7 +237,7 @@ class _StudentDashboardState extends State<StudentDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       drawer: const StudentDrawerPage(),
       appBar: AppBar(
         backgroundColor: const Color(0xFF6200EE),
@@ -257,7 +258,25 @@ class _StudentDashboardState extends State<StudentDashboard> {
           'UITM Student Tutor',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
-        actions: [_buildNotificationMenu()],
+        actions: [
+          _buildNotificationMenu(),
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: appThemeMode,
+            builder: (context, mode, _) => IconButton(
+              icon: Icon(mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode),
+              onPressed: () {
+                toggleTheme();
+                final newMode = appThemeMode.value == ThemeMode.dark ? 'Dark' : 'Light';
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Switched to $newMode mode'),
+                    duration: const Duration(milliseconds: 800),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
       body: _selectedIndex == 0
           ? _buildHomeTab()

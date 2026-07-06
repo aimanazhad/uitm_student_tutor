@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme_mode_notifier.dart';
 import 'login_page.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -8,11 +9,13 @@ class WelcomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF6200EE), Color(0xFF3700B3)],
+            colors: Theme.of(context).brightness == Brightness.dark
+                ? [Color(0xFF0F1724), Color(0xFF111827)]
+                : const [Color(0xFF6200EE), Color(0xFF3700B3)],
           ),
         ),
         child: SafeArea(
@@ -20,6 +23,34 @@ class WelcomePage extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: Column(
               children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    ValueListenableBuilder<ThemeMode>(
+                      valueListenable: appThemeMode,
+                      builder: (context, mode, _) => IconButton(
+                        icon: Icon(
+                          mode == ThemeMode.dark
+                              ? Icons.dark_mode
+                              : Icons.light_mode,
+                          color: Colors.white,
+                        ),
+                        onPressed: () {
+                          toggleTheme();
+                          final newMode = appThemeMode.value == ThemeMode.dark
+                              ? 'Dark'
+                              : 'Light';
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text('Switched to $newMode mode'),
+                              duration: const Duration(milliseconds: 800),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 60),
                 Container(
                   width: 140,

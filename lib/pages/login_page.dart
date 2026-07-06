@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../theme_mode_notifier.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -151,7 +152,9 @@ class _LoginPageState extends State<LoginPage> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [const Color(0xFF6200EE), const Color(0xFF03DAC6)],
+            colors: Theme.of(context).brightness == Brightness.dark
+                ? [const Color(0xFF0B1220), const Color(0xFF1F2937)]
+                : [const Color(0xFF6200EE), const Color(0xFF03DAC6)],
           ),
         ),
         child: SafeArea(
@@ -161,6 +164,34 @@ class _LoginPageState extends State<LoginPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      ValueListenableBuilder<ThemeMode>(
+                        valueListenable: appThemeMode,
+                        builder: (context, mode, _) => IconButton(
+                          icon: Icon(
+                            mode == ThemeMode.dark
+                                ? Icons.dark_mode
+                                : Icons.light_mode,
+                            color: Colors.white,
+                          ),
+                          onPressed: () {
+                            toggleTheme();
+                            final newMode = appThemeMode.value == ThemeMode.dark
+                                ? 'Dark'
+                                : 'Light';
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('Switched to $newMode mode'),
+                                duration: const Duration(milliseconds: 800),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
                   const SizedBox(height: 40),
                   // Logo/Title Section
                   Container(
