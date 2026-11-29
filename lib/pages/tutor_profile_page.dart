@@ -138,11 +138,15 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                   // Profile Information Card
                   Container(
                     decoration: BoxDecoration(
-                      color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+                      color: isDarkMode
+                          ? const Color(0xFF1E1E1E)
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: isDarkMode ? Colors.black.withOpacity(0.6) : Colors.black.withValues(alpha: 0.05),
+                          color: isDarkMode
+                              ? Colors.black.withValues(alpha: 0.6)
+                              : Colors.black.withValues(alpha: 0.05),
                           blurRadius: 10,
                         ),
                       ],
@@ -157,9 +161,17 @@ class _TutorProfilePageState extends State<TutorProfilePage> {
                         const SizedBox(height: 16),
                         _buildProfileField('Email:', email, isDarkMode),
                         const SizedBox(height: 16),
-                        _buildProfileField('Phone No:', phoneNumber, isDarkMode),
+                        _buildProfileField(
+                          'Phone No:',
+                          phoneNumber,
+                          isDarkMode,
+                        ),
                         const SizedBox(height: 16),
-                        _buildProfileField('Specialization:', specialization, isDarkMode),
+                        _buildProfileField(
+                          'Specialization:',
+                          specialization,
+                          isDarkMode,
+                        ),
                         const SizedBox(height: 16),
                         _buildProfileField('Bio:', bio, isDarkMode),
                         const SizedBox(height: 16),

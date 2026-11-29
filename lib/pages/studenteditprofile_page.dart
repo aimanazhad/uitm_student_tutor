@@ -36,7 +36,10 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     if (!mounted) return;
 
     setState(() {
@@ -55,11 +58,14 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
     });
 
     try {
-      await FirebaseFirestore.instance.collection('users').doc(user.uid).update({
-        'name': _nameController.text.trim(),
-        'matric': _matricController.text.trim(),
-        'phone': _phoneController.text.trim(),
-      });
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .update({
+            'name': _nameController.text.trim(),
+            'matric': _matricController.text.trim(),
+            'phone': _phoneController.text.trim(),
+          });
 
       if (!mounted) return;
 
@@ -75,7 +81,10 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save profile: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to save profile: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     } finally {
@@ -102,10 +111,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
         elevation: 0,
         title: const Text(
           'Edit Profile',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -117,7 +123,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-      const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
             // Content
             Padding(
@@ -136,11 +142,7 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       shape: BoxShape.circle,
                     ),
                     child: const Center(
-                      child: Icon(
-                        Icons.person,
-                        color: Colors.white,
-                        size: 40,
-                      ),
+                      child: Icon(Icons.person, color: Colors.white, size: 40),
                     ),
                   ),
 
@@ -154,7 +156,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
+                        color: isDarkMode
+                            ? const Color(0xFFB0B0B0)
+                            : Colors.grey[700],
                       ),
                     ),
                   ),
@@ -163,7 +167,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                     controller: _nameController,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[300],
+                      fillColor: isDarkMode
+                          ? const Color(0xFF1E1E1E)
+                          : Colors.grey[300],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide.none,
@@ -174,7 +180,11 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       ),
                       hintStyle: TextStyle(color: Theme.of(context).hintColor),
                     ),
-                    style: TextStyle(color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87),
+                    style: TextStyle(
+                      color: isDarkMode
+                          ? const Color(0xFFE0E0E0)
+                          : Colors.black87,
+                    ),
                   ),
 
                   const SizedBox(height: 20),
@@ -187,7 +197,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
+                        color: isDarkMode
+                            ? const Color(0xFFB0B0B0)
+                            : Colors.grey[700],
                       ),
                     ),
                   ),
@@ -196,7 +208,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                     controller: _matricController,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[300],
+                      fillColor: isDarkMode
+                          ? const Color(0xFF1E1E1E)
+                          : Colors.grey[300],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide.none,
@@ -207,7 +221,11 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       ),
                       hintStyle: TextStyle(color: Theme.of(context).hintColor),
                     ),
-                    style: TextStyle(color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87),
+                    style: TextStyle(
+                      color: isDarkMode
+                          ? const Color(0xFFE0E0E0)
+                          : Colors.black87,
+                    ),
                   ),
 
                   const SizedBox(height: 20),
@@ -220,7 +238,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
-                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
+                        color: isDarkMode
+                            ? const Color(0xFFB0B0B0)
+                            : Colors.grey[700],
                       ),
                     ),
                   ),
@@ -229,7 +249,9 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                     controller: _phoneController,
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[300],
+                      fillColor: isDarkMode
+                          ? const Color(0xFF1E1E1E)
+                          : Colors.grey[300],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide.none,
@@ -240,7 +262,11 @@ class _StudentEditProfilePageState extends State<StudentEditProfilePage> {
                       ),
                       hintStyle: TextStyle(color: Theme.of(context).hintColor),
                     ),
-                    style: TextStyle(color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87),
+                    style: TextStyle(
+                      color: isDarkMode
+                          ? const Color(0xFFE0E0E0)
+                          : Colors.black87,
+                    ),
                   ),
 
                   const SizedBox(height: 32),

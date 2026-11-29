@@ -97,7 +97,9 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
           child: Container(
             decoration: BoxDecoration(
               color: isDarkMode ? const Color(0xFF121212) : Colors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(20),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(24),
@@ -110,7 +112,9 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: isDarkMode ? const Color(0xFF404040) : Colors.grey[300],
+                        color: isDarkMode
+                            ? const Color(0xFF404040)
+                            : Colors.grey[300],
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -139,13 +143,17 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+                                color: isDarkMode
+                                    ? const Color(0xFFE0E0E0)
+                                    : Colors.black,
                               ),
                             ),
                             Text(
                               review.subject,
                               style: TextStyle(
-                                color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                                color: isDarkMode
+                                    ? const Color(0xFFB0B0B0)
+                                    : Colors.grey[600],
                               ),
                             ),
                           ],
@@ -160,7 +168,9 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+                      color: isDarkMode
+                          ? const Color(0xFFE0E0E0)
+                          : Colors.black,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -169,7 +179,9 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
                         ? review.comment
                         : 'No comment provided.',
                     style: TextStyle(
-                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[800],
+                      color: isDarkMode
+                          ? const Color(0xFFB0B0B0)
+                          : Colors.grey[800],
                       height: 1.4,
                     ),
                   ),
@@ -178,7 +190,9 @@ class _TutorReviewPageState extends State<TutorReviewPage> {
                     Text(
                       review.dateLabel,
                       style: TextStyle(
-                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                        color: isDarkMode
+                            ? const Color(0xFFB0B0B0)
+                            : Colors.grey[600],
                         fontSize: 12,
                       ),
                     ),
@@ -360,7 +374,9 @@ class _ReviewCard extends StatelessWidget {
                     review.studentName,
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+                      color: isDarkMode
+                          ? const Color(0xFFE0E0E0)
+                          : Colors.black,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -371,7 +387,9 @@ class _ReviewCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[700],
+                      color: isDarkMode
+                          ? const Color(0xFFB0B0B0)
+                          : Colors.grey[700],
                       fontSize: 13,
                     ),
                   ),
@@ -379,7 +397,9 @@ class _ReviewCard extends StatelessWidget {
                   Text(
                     review.subject,
                     style: TextStyle(
-                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[500],
+                      color: isDarkMode
+                          ? const Color(0xFFB0B0B0)
+                          : Colors.grey[500],
                       fontSize: 12,
                     ),
                   ),

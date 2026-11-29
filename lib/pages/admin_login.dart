@@ -69,7 +69,9 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
 
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Access denied: This account is not an admin account'),
+            content: Text(
+              'Access denied: This account is not an admin account',
+            ),
             backgroundColor: Colors.red,
           ),
         );
@@ -148,18 +150,13 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  const Color(0xFF6200EE),
-                  const Color(0xFF03DAC6),
-                ],
+                colors: [const Color(0xFF6200EE), const Color(0xFF03DAC6)],
               ),
             ),
             child: SafeArea(
               child: SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
-                  ),
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
                     child: Column(
@@ -168,9 +165,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                         const SizedBox(height: 40),
                         Text(
                           'Admin Login',
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall
+                          style: Theme.of(context).textTheme.headlineSmall
                               ?.copyWith(
                                 color: Colors.white,
                                 fontWeight: FontWeight.bold,
@@ -179,18 +174,17 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                         const SizedBox(height: 8),
                         Text(
                           'Please sign in using an admin account only.',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
+                          style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(color: Colors.white70),
                         ),
                         const SizedBox(height: 32),
                         Text(
                           'Email',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                         const SizedBox(height: 8),
                         TextField(
@@ -228,10 +222,11 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                         const SizedBox(height: 24),
                         Text(
                           'Password',
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                         const SizedBox(height: 8),
                         TextField(
@@ -287,8 +282,9 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                             onPressed: _isLoading ? null : _handleAdminLogin,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              disabledBackgroundColor:
-                                  Colors.white.withValues(alpha: 0.5),
+                              disabledBackgroundColor: Colors.white.withValues(
+                                alpha: 0.5,
+                              ),
                               elevation: 8,
                               shadowColor: Colors.black.withValues(alpha: 0.3),
                               shape: RoundedRectangleBorder(
@@ -326,9 +322,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                             },
                             child: Text(
                               'Back to Login',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
+                              style: Theme.of(context).textTheme.bodyMedium
                                   ?.copyWith(
                                     color: Colors.white70,
                                     decoration: TextDecoration.underline,

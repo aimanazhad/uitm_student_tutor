@@ -23,7 +23,10 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
   Future<void> _loadUserName() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     final data = doc.data();
     if (data != null && data['name'] != null) {
       if (!mounted) return;
@@ -48,9 +51,7 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
         padding: EdgeInsets.zero,
         children: [
           DrawerHeader(
-            decoration: const BoxDecoration(
-              color: Color(0xFF6200EE),
-            ),
+            decoration: const BoxDecoration(color: Color(0xFF6200EE)),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,7 +60,11 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
                   const CircleAvatar(
                     radius: 28,
                     backgroundColor: Colors.white,
-                    child: Icon(Icons.person, color: Color(0xFF6200EE), size: 28),
+                    child: Icon(
+                      Icons.person,
+                      color: Color(0xFF6200EE),
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(
@@ -98,7 +103,10 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.calendar_today_outlined, color: Color(0xFF6200EE)),
+            leading: const Icon(
+              Icons.calendar_today_outlined,
+              color: Color(0xFF6200EE),
+            ),
             title: Text(
               'Bookings',
               style: TextStyle(
@@ -114,7 +122,10 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
             },
           ),
           ListTile(
-            leading: const Icon(Icons.rate_review_outlined, color: Color(0xFF6200EE)),
+            leading: const Icon(
+              Icons.rate_review_outlined,
+              color: Color(0xFF6200EE),
+            ),
             title: Text(
               'Review Tutor',
               style: TextStyle(
@@ -137,7 +148,11 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
             ),
             onTap: () {
               Navigator.pop(context);
-              Navigator.pushNamedAndRemoveUntil(context, '/login', (route) => false);
+              Navigator.pushNamedAndRemoveUntil(
+                context,
+                '/login',
+                (route) => false,
+              );
             },
           ),
         ],

@@ -52,29 +52,37 @@ class _TutorSignPageState extends State<TutorSignPage> {
       }
 
       // Get user info from users collection
-      final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
       final userData = userDoc.data() ?? {};
       final userName = userData['name']?.toString() ?? 'Unknown';
       final userEmail = userData['email']?.toString() ?? user.email ?? '';
 
       // Save to pending tutor_requests collection
-      await FirebaseFirestore.instance.collection('tutor_requests').doc(user.uid).set({
-        'userId': user.uid,
-        'name': userName,
-        'email': userEmail,
-        'subject': selected.first,
-        'subjects': selected,
-        'status': 'pending', // pending, approved, rejected
-        'requestedAt': FieldValue.serverTimestamp(),
-        'approvedAt': null,
-        'rejectedAt': null,
-      });
+      await FirebaseFirestore.instance
+          .collection('tutor_requests')
+          .doc(user.uid)
+          .set({
+            'userId': user.uid,
+            'name': userName,
+            'email': userEmail,
+            'subject': selected.first,
+            'subjects': selected,
+            'status': 'pending', // pending, approved, rejected
+            'requestedAt': FieldValue.serverTimestamp(),
+            'approvedAt': null,
+            'rejectedAt': null,
+          });
 
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Tutor registration submitted! Awaiting admin approval.'),
+          content: Text(
+            'Tutor registration submitted! Awaiting admin approval.',
+          ),
           backgroundColor: Colors.green,
         ),
       );
@@ -111,18 +119,13 @@ class _TutorSignPageState extends State<TutorSignPage> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF6200EE),
-                  Color(0xFF03DAC6),
-                ],
+                colors: [Color(0xFF6200EE), Color(0xFF03DAC6)],
               ),
             ),
             child: SafeArea(
               child: SingleChildScrollView(
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: constraints.maxHeight,
-                  ),
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: Padding(
                     padding: const EdgeInsets.all(24.0),
                     child: Column(

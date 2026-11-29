@@ -11,10 +11,10 @@ class NotificationService {
         .doc(userId)
         .collection('notifications')
         .add({
-      'title': title,
-      'body': body,
-      'read': false,
-      'createdAt': FieldValue.serverTimestamp(),
-    });
+          'title': title,
+          'body': body,
+          'read': false,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
   }
 }

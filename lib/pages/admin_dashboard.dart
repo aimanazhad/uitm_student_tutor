@@ -55,19 +55,21 @@ class _AdminDashboardState extends State<AdminDashboard> {
         elevation: 0,
         title: const Text(
           'Admin Dashboard',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         actions: [
           ValueListenableBuilder<ThemeMode>(
             valueListenable: appThemeMode,
             builder: (context, mode, _) => IconButton(
-              icon: Icon(mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode, color: Colors.white),
+              icon: Icon(
+                mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode,
+                color: Colors.white,
+              ),
               onPressed: () {
                 toggleTheme();
-                final newMode = appThemeMode.value == ThemeMode.dark ? 'Dark' : 'Light';
+                final newMode = appThemeMode.value == ThemeMode.dark
+                    ? 'Dark'
+                    : 'Light';
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Switched to $newMode mode'),
@@ -81,16 +83,14 @@ class _AdminDashboardState extends State<AdminDashboard> {
             icon: const Icon(Icons.logout, color: Colors.white),
             onPressed: () async {
               await FirebaseAuth.instance.signOut();
-              if (mounted) {
+              if (context.mounted) {
                 Navigator.of(context).pushReplacementNamed('/');
               }
             },
           ),
         ],
       ),
-      body: _selectedIndex == 0
-          ? _buildTutorRequestsTab()
-          : _buildStatsTab(),
+      body: _selectedIndex == 0 ? _buildTutorRequestsTab() : _buildStatsTab(),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _selectedIndex,
         onTap: (index) {
@@ -333,10 +333,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
                 // Request date
                 Text(
                   'Requested: ${request.requestedAt.toDate().toString().split('.')[0]}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: Colors.grey[500],
-                  ),
+                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                 ),
               ],
             ),
@@ -392,7 +389,9 @@ class _AdminDashboardState extends State<AdminDashboard> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Reject Tutor Request'),
-        content: const Text('Are you sure you want to reject this tutor registration request?'),
+        content: const Text(
+          'Are you sure you want to reject this tutor registration request?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -410,7 +409,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
     );
   }
 
-  Future<void> _rejectRequest(BuildContext context, TutorRequest request) async {
+  Future<void> _rejectRequest(
+    BuildContext context,
+    TutorRequest request,
+  ) async {
     try {
       await FirebaseFirestore.instance
           .collection('tutor_requests')
@@ -437,7 +439,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
           .doc(request.userId)
           .delete();
 
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Tutor request rejected'),
@@ -446,7 +448,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         );
       }
     } catch (e) {
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error rejecting request: $e'),
@@ -457,7 +459,10 @@ class _AdminDashboardState extends State<AdminDashboard> {
     }
   }
 
-  Future<void> _approveRequest(BuildContext context, TutorRequest request) async {
+  Future<void> _approveRequest(
+    BuildContext context,
+    TutorRequest request,
+  ) async {
     try {
       // Step 1: Update tutor_requests status
       await FirebaseFirestore.instance
@@ -482,7 +487,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
             'tutorApprovedAt': FieldValue.serverTimestamp(),
           });
 
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${request.name} approved as tutor!'),
@@ -491,7 +496,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
         );
       }
     } catch (e) {
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error approving request: $e'),
@@ -620,10 +625,7 @@ class _AdminDashboardState extends State<AdminDashboard> {
               const SizedBox(height: 4),
               Text(
                 title,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey[600],
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey[600]),
               ),
             ],
           ),

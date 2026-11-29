@@ -271,10 +271,14 @@ class _StudentDashboardState extends State<StudentDashboard> {
           ValueListenableBuilder<ThemeMode>(
             valueListenable: appThemeMode,
             builder: (context, mode, _) => IconButton(
-              icon: Icon(mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode),
+              icon: Icon(
+                mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode,
+              ),
               onPressed: () {
                 toggleTheme();
-                final newMode = appThemeMode.value == ThemeMode.dark ? 'Dark' : 'Light';
+                final newMode = appThemeMode.value == ThemeMode.dark
+                    ? 'Dark'
+                    : 'Light';
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Switched to $newMode mode'),
@@ -336,7 +340,10 @@ class _StudentDashboardState extends State<StudentDashboard> {
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [const Color(0xFF6200EE), const Color(0xFF03DAC6).withValues(alpha: 0.8)],
+                colors: [
+                  const Color(0xFF6200EE),
+                  const Color(0xFF03DAC6).withValues(alpha: 0.8),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -435,7 +442,8 @@ class _StudentDashboardState extends State<StudentDashboard> {
               ),
             ),
 
-          if (_nextBooking != null && _liveBooking == null) const SizedBox(height: 24),
+          if (_nextBooking != null && _liveBooking == null)
+            const SizedBox(height: 24),
 
           if (_liveBooking == null && _nextBooking == null)
             Padding(
@@ -724,14 +732,18 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                    color: isDarkMode
+                        ? const Color(0xFFE0E0E0)
+                        : Colors.black87,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subject,
                   style: TextStyle(
-                    color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                    color: isDarkMode
+                        ? const Color(0xFFB0B0B0)
+                        : Colors.grey[600],
                     fontSize: 14,
                   ),
                 ),
@@ -739,7 +751,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 Text(
                   dateLabel,
                   style: TextStyle(
-                    color: isDarkMode ? const Color(0xFF808080) : Colors.grey[500],
+                    color: isDarkMode
+                        ? const Color(0xFF808080)
+                        : Colors.grey[500],
                     fontSize: 12,
                   ),
                 ),
@@ -817,7 +831,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+                  color: isDarkMode
+                      ? const Color(0xFF404040)
+                      : Colors.transparent,
                 ),
               ),
               child: Text(
@@ -847,7 +863,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
                 color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+                  color: isDarkMode
+                      ? const Color(0xFF404040)
+                      : Colors.transparent,
                 ),
               ),
               child: Text(
@@ -887,7 +905,9 @@ class _StudentDashboardState extends State<StudentDashboard> {
             color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade200,
+              color: isDarkMode
+                  ? const Color(0xFF404040)
+                  : Colors.grey.shade200,
             ),
           ),
           child: Row(
@@ -918,21 +938,27 @@ class _StudentDashboardState extends State<StudentDashboard> {
                       booking.tutorName,
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                        color: isDarkMode
+                            ? const Color(0xFFE0E0E0)
+                            : Colors.black87,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Subject: ${booking.subject}',
                       style: TextStyle(
-                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                        color: isDarkMode
+                            ? const Color(0xFFB0B0B0)
+                            : Colors.black87,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Date: ${booking.dateLabel}',
                       style: TextStyle(
-                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                        color: isDarkMode
+                            ? const Color(0xFFB0B0B0)
+                            : Colors.black87,
                       ),
                     ),
                   ],

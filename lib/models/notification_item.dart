@@ -1,3 +1,5 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class NotificationItem {
   final String id;
   final String title;
@@ -14,21 +16,22 @@ class NotificationItem {
   });
 
   Map<String, dynamic> toMap() {
-    return {
-      'title': title,
-      'body': body,
-      'read': read,
-      'createdAt': createdAt,
-    };
+    return {'title': title, 'body': body, 'read': read, 'createdAt': createdAt};
   }
 
   factory NotificationItem.fromMap(String id, Map<String, dynamic> map) {
+    final createdAtValue = map['createdAt'];
+
     return NotificationItem(
       id: id,
       title: map['title']?.toString() ?? '',
       body: map['body']?.toString() ?? '',
       read: map['read'] as bool? ?? false,
-      createdAt: (map['createdAt'] as DateTime?) ?? DateTime.now(),
+      createdAt: createdAtValue is Timestamp
+          ? createdAtValue.toDate()
+          : createdAtValue is DateTime
+          ? createdAtValue
+          : DateTime.now(),
     );
   }
 }

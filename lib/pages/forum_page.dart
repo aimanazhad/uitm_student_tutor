@@ -26,7 +26,10 @@ class _ForumPageState extends State<ForumPage> {
   Future<void> _loadCurrentUserName() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     if (doc.exists) {
       final data = doc.data();
       if (data != null && data['name'] != null) {
@@ -107,7 +110,9 @@ class _ForumPageState extends State<ForumPage> {
 
   Future<void> _deleteThread(String threadId) async {
     try {
-      final threadRef = FirebaseFirestore.instance.collection('forums').doc(threadId);
+      final threadRef = FirebaseFirestore.instance
+          .collection('forums')
+          .doc(threadId);
       final commentsRef = threadRef.collection('comments');
 
       final commentsSnap = await commentsRef.get();
@@ -120,18 +125,28 @@ class _ForumPageState extends State<ForumPage> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thread deleted.'), backgroundColor: Colors.green),
+        const SnackBar(
+          content: Text('Thread deleted.'),
+          backgroundColor: Colors.green,
+        ),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete thread: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to delete thread: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
   }
 
-  Future<void> _editThread(String threadId, String currentTitle, String currentMessage) async {
+  Future<void> _editThread(
+    String threadId,
+    String currentTitle,
+    String currentMessage,
+  ) async {
     final titleController = TextEditingController(text: currentTitle);
     final messageController = TextEditingController(text: currentMessage);
     final confirmed = await showDialog<bool>(
@@ -156,8 +171,14 @@ class _ForumPageState extends State<ForumPage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -168,25 +189,37 @@ class _ForumPageState extends State<ForumPage> {
       if (newTitle.isEmpty || newMessage.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Title and message cannot be empty.'), backgroundColor: Colors.red),
+          const SnackBar(
+            content: Text('Title and message cannot be empty.'),
+            backgroundColor: Colors.red,
+          ),
         );
         return;
       }
 
       try {
-        await FirebaseFirestore.instance.collection('forums').doc(threadId).update({
-          'title': newTitle,
-          'message': newMessage,
-          'editedAt': FieldValue.serverTimestamp(),
-        });
+        await FirebaseFirestore.instance
+            .collection('forums')
+            .doc(threadId)
+            .update({
+              'title': newTitle,
+              'message': newMessage,
+              'editedAt': FieldValue.serverTimestamp(),
+            });
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Thread updated.'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('Thread updated.'),
+            backgroundColor: Colors.green,
+          ),
         );
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update thread: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to update thread: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       } finally {
         titleController.dispose();
@@ -216,10 +249,7 @@ class _ForumPageState extends State<ForumPage> {
         elevation: 0,
         title: const Text(
           'Forum',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
       ),
       body: Column(
@@ -275,12 +305,19 @@ class _ForumPageState extends State<ForumPage> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        icon: Icon(_isComposerVisible ? Icons.close : Icons.edit_outlined),
+                        icon: Icon(
+                          _isComposerVisible
+                              ? Icons.close
+                              : Icons.edit_outlined,
+                        ),
                         label: Text(
                           _isComposerVisible
                               ? 'Close message form'
                               : 'Please write your message forum',
-                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
@@ -289,10 +326,14 @@ class _ForumPageState extends State<ForumPage> {
                       Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
-                          color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+                          color: isDarkMode
+                              ? const Color(0xFF1E1E1E)
+                              : Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                            color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+                            color: isDarkMode
+                                ? const Color(0xFF404040)
+                                : Colors.transparent,
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -310,7 +351,9 @@ class _ForumPageState extends State<ForumPage> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                                color: isDarkMode
+                                    ? const Color(0xFFE0E0E0)
+                                    : Colors.black87,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -319,25 +362,35 @@ class _ForumPageState extends State<ForumPage> {
                               decoration: InputDecoration(
                                 labelText: 'Post title',
                                 labelStyle: TextStyle(
-                                  color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                                  color: isDarkMode
+                                      ? const Color(0xFFB0B0B0)
+                                      : Colors.grey[600],
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: BorderSide(
-                                    color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade300,
+                                    color: isDarkMode
+                                        ? const Color(0xFF404040)
+                                        : Colors.grey.shade300,
                                   ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: BorderSide(
-                                    color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade300,
+                                    color: isDarkMode
+                                        ? const Color(0xFF404040)
+                                        : Colors.grey.shade300,
                                   ),
                                 ),
                                 filled: true,
-                                fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+                                fillColor: isDarkMode
+                                    ? const Color(0xFF1E1E1E)
+                                    : Colors.white,
                               ),
                               style: TextStyle(
-                                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                                color: isDarkMode
+                                    ? const Color(0xFFE0E0E0)
+                                    : Colors.black87,
                               ),
                             ),
                             const SizedBox(height: 12),
@@ -347,25 +400,35 @@ class _ForumPageState extends State<ForumPage> {
                               decoration: InputDecoration(
                                 labelText: 'Your message',
                                 labelStyle: TextStyle(
-                                  color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                                  color: isDarkMode
+                                      ? const Color(0xFFB0B0B0)
+                                      : Colors.grey[600],
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: BorderSide(
-                                    color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade300,
+                                    color: isDarkMode
+                                        ? const Color(0xFF404040)
+                                        : Colors.grey.shade300,
                                   ),
                                 ),
                                 enabledBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: BorderSide(
-                                    color: isDarkMode ? const Color(0xFF404040) : Colors.grey.shade300,
+                                    color: isDarkMode
+                                        ? const Color(0xFF404040)
+                                        : Colors.grey.shade300,
                                   ),
                                 ),
                                 filled: true,
-                                fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+                                fillColor: isDarkMode
+                                    ? const Color(0xFF1E1E1E)
+                                    : Colors.white,
                               ),
                               style: TextStyle(
-                                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                                color: isDarkMode
+                                    ? const Color(0xFFE0E0E0)
+                                    : Colors.black87,
                               ),
                             ),
                             const SizedBox(height: 14),
@@ -380,7 +443,9 @@ class _ForumPageState extends State<ForumPage> {
                                   ),
                                 ),
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 14,
+                                  ),
                                   child: Text(
                                     _isPosting ? 'Sending...' : 'Send Message',
                                     style: const TextStyle(color: Colors.white),
@@ -398,12 +463,17 @@ class _ForumPageState extends State<ForumPage> {
                           .orderBy('createdAt', descending: true)
                           .snapshots(),
                       builder: (context, snapshot) {
-                        if (snapshot.connectionState == ConnectionState.waiting) {
-                          return const Center(child: CircularProgressIndicator());
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return const Center(
+                            child: CircularProgressIndicator(),
+                          );
                         }
                         if (snapshot.hasError) {
                           return Center(
-                            child: Text('Failed to load forum: ${snapshot.error}'),
+                            child: Text(
+                              'Failed to load forum: ${snapshot.error}',
+                            ),
                           );
                         }
 
@@ -415,7 +485,9 @@ class _ForumPageState extends State<ForumPage> {
                               textAlign: TextAlign.center,
                               style: TextStyle(
                                 fontSize: 16,
-                                color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54,
+                                color: isDarkMode
+                                    ? const Color(0xFFB0B0B0)
+                                    : Colors.black54,
                               ),
                             ),
                           );
@@ -425,17 +497,21 @@ class _ForumPageState extends State<ForumPage> {
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: docs.length,
-                          separatorBuilder: (context, index) => const SizedBox(height: 12),
+                          separatorBuilder: (context, index) =>
+                              const SizedBox(height: 12),
                           itemBuilder: (context, index) {
                             final doc = docs[index];
                             final data = doc.data();
                             return _buildForumCard(
                               title: data['title'] as String? ?? 'No title',
                               message: data['message'] as String? ?? '',
-                              author: data['authorName'] as String? ?? 'Unknown',
+                              author:
+                                  data['authorName'] as String? ?? 'Unknown',
                               authorId: data['authorId'] as String? ?? '',
                               docId: doc.id,
-                              time: _formatTimestamp(data['createdAt'] as Timestamp?),
+                              time: _formatTimestamp(
+                                data['createdAt'] as Timestamp?,
+                              ),
                               comments: (data['commentsCount'] as int?) ?? 0,
                               onTap: () {
                                 Navigator.of(context).push(
@@ -512,7 +588,11 @@ class _ForumPageState extends State<ForumPage> {
                 const CircleAvatar(
                   radius: 18,
                   backgroundColor: Color(0xFF6200EE),
-                  child: Icon(Icons.forum_outlined, color: Colors.white, size: 18),
+                  child: Icon(
+                    Icons.forum_outlined,
+                    color: Colors.white,
+                    size: 18,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -524,14 +604,18 @@ class _ForumPageState extends State<ForumPage> {
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: 16,
-                          color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                          color: isDarkMode
+                              ? const Color(0xFFE0E0E0)
+                              : Colors.black87,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '$author • $time',
                         style: TextStyle(
-                          color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                          color: isDarkMode
+                              ? const Color(0xFFB0B0B0)
+                              : Colors.grey[600],
                           fontSize: 12,
                         ),
                       ),
@@ -540,29 +624,36 @@ class _ForumPageState extends State<ForumPage> {
                 ),
                 if (currentUserId != null && currentUserId == authorId) ...[
                   IconButton(
-                    icon: Icon(Icons.edit_outlined,
-                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey),
+                    icon: Icon(
+                      Icons.edit_outlined,
+                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey,
+                    ),
                     onPressed: () async {
                       await _editThread(docId, title, message);
                     },
                   ),
                   IconButton(
-                    icon: Icon(Icons.delete_outline,
-                        color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey,
+                    ),
                     onPressed: () async {
                       final confirmed = await showDialog<bool>(
                         context: context,
                         builder: (ctx) => AlertDialog(
                           title: const Text('Delete thread'),
                           content: const Text(
-                              'Are you sure you want to delete this thread? This will remove all comments.'),
+                            'Are you sure you want to delete this thread? This will remove all comments.',
+                          ),
                           actions: [
                             TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(false),
-                                child: const Text('Cancel')),
+                              onPressed: () => Navigator.of(ctx).pop(false),
+                              child: const Text('Cancel'),
+                            ),
                             TextButton(
-                                onPressed: () => Navigator.of(ctx).pop(true),
-                                child: const Text('Delete')),
+                              onPressed: () => Navigator.of(ctx).pop(true),
+                              child: const Text('Delete'),
+                            ),
                           ],
                         ),
                       );
@@ -586,14 +677,20 @@ class _ForumPageState extends State<ForumPage> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Icon(Icons.comment_outlined,
-                    size: 16,
-                    color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600]),
+                Icon(
+                  Icons.comment_outlined,
+                  size: 16,
+                  color: isDarkMode
+                      ? const Color(0xFFB0B0B0)
+                      : Colors.grey[600],
+                ),
                 const SizedBox(width: 6),
                 Text(
                   '$comments comments',
                   style: TextStyle(
-                    color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                    color: isDarkMode
+                        ? const Color(0xFFB0B0B0)
+                        : Colors.grey[600],
                     fontSize: 12,
                   ),
                 ),
@@ -610,7 +707,11 @@ class ForumThreadPage extends StatefulWidget {
   final String threadId;
   final Map<String, dynamic> threadData;
 
-  const ForumThreadPage({super.key, required this.threadId, required this.threadData});
+  const ForumThreadPage({
+    super.key,
+    required this.threadId,
+    required this.threadData,
+  });
 
   @override
   State<ForumThreadPage> createState() => _ForumThreadPageState();
@@ -630,7 +731,10 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
   Future<void> _loadCurrentUserName() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
-    final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     if (doc.exists) {
       final data = doc.data();
       if (data != null && data['name'] != null) {
@@ -672,7 +776,9 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
         .doc(widget.threadId)
         .collection('comments');
 
-    final threadRef = FirebaseFirestore.instance.collection('forums').doc(widget.threadId);
+    final threadRef = FirebaseFirestore.instance
+        .collection('forums')
+        .doc(widget.threadId);
 
     try {
       await commentRef.add({
@@ -681,9 +787,7 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
         'authorName': _commentAuthor,
         'createdAt': FieldValue.serverTimestamp(),
       });
-      await threadRef.update({
-        'commentsCount': FieldValue.increment(1),
-      });
+      await threadRef.update({'commentsCount': FieldValue.increment(1)});
       _commentController.clear();
 
       await NotificationService.addNotification(
@@ -725,7 +829,9 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
           .collection('comments')
           .doc(commentId);
 
-      final threadRef = FirebaseFirestore.instance.collection('forums').doc(widget.threadId);
+      final threadRef = FirebaseFirestore.instance
+          .collection('forums')
+          .doc(widget.threadId);
 
       final batch = FirebaseFirestore.instance.batch();
       batch.delete(commentRef);
@@ -734,12 +840,18 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Comment deleted.'), backgroundColor: Colors.green),
+        const SnackBar(
+          content: Text('Comment deleted.'),
+          backgroundColor: Colors.green,
+        ),
       );
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to delete comment: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to delete comment: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -757,8 +869,14 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
           decoration: const InputDecoration(labelText: 'Comment'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Save')),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(true),
+            child: const Text('Save'),
+          ),
         ],
       ),
     );
@@ -768,7 +886,10 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
       if (newText.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Comment cannot be empty.'), backgroundColor: Colors.red),
+          const SnackBar(
+            content: Text('Comment cannot be empty.'),
+            backgroundColor: Colors.red,
+          ),
         );
         return;
       }
@@ -779,15 +900,24 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
             .doc(widget.threadId)
             .collection('comments')
             .doc(commentId)
-            .update({'text': newText, 'editedAt': FieldValue.serverTimestamp()});
+            .update({
+              'text': newText,
+              'editedAt': FieldValue.serverTimestamp(),
+            });
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Comment updated.'), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text('Comment updated.'),
+            backgroundColor: Colors.green,
+          ),
         );
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to update comment: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to update comment: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       } finally {
         controller.dispose();
@@ -838,7 +968,10 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -878,7 +1011,9 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
                   return const Center(child: CircularProgressIndicator());
                 }
                 if (snapshot.hasError) {
-                  return Center(child: Text('Unable to load comments: ${snapshot.error}'));
+                  return Center(
+                    child: Text('Unable to load comments: ${snapshot.error}'),
+                  );
                 }
                 final docs = snapshot.data?.docs ?? [];
                 if (docs.isEmpty) {
@@ -893,7 +1028,8 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
                 return ListView.separated(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: docs.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 10),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final doc = docs[index];
                     final data = doc.data();
@@ -912,8 +1048,16 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF121212) : Colors.white,
-              border: Border(top: BorderSide(color: Theme.of(context).brightness == Brightness.dark ? Colors.grey.shade800 : Colors.grey.shade200)),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFF121212)
+                  : Colors.white,
+              border: Border(
+                top: BorderSide(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.grey.shade800
+                      : Colors.grey.shade200,
+                ),
+              ),
             ),
             child: Row(
               children: [
@@ -921,28 +1065,41 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
                   child: TextField(
                     controller: _commentController,
                     style: TextStyle(
-                      color: Theme.of(context).brightness == Brightness.dark ? Colors.white : Colors.black87,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white
+                          : Colors.black87,
                     ),
                     decoration: InputDecoration(
                       hintText: 'Write a comment...',
                       hintStyle: TextStyle(
-                        color: Theme.of(context).brightness == Brightness.dark ? Colors.white54 : Colors.black45,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white54
+                            : Colors.black45,
                       ),
                       filled: true,
-                      fillColor: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF1E1E1E) : Colors.white,
+                      fillColor: Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFF1E1E1E)
+                          : Colors.white,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide(
-                          color: Theme.of(context).brightness == Brightness.dark ? Colors.grey.shade800 : Colors.grey.shade300,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.grey.shade800
+                              : Colors.grey.shade300,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide(
-                          color: Theme.of(context).brightness == Brightness.dark ? Colors.grey.shade800 : Colors.grey.shade300,
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? Colors.grey.shade800
+                              : Colors.grey.shade300,
                         ),
                       ),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -952,10 +1109,15 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF6200EE),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 14,
+                    ),
                     child: Text(
                       _isSubmittingComment ? 'Sending' : 'Post',
                       style: const TextStyle(color: Colors.white),
@@ -1011,7 +1173,10 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
                   children: [
                     Text(
                       author,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -1035,10 +1200,18 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
                       context: context,
                       builder: (ctx) => AlertDialog(
                         title: const Text('Delete comment'),
-                        content: const Text('Are you sure you want to delete this comment?'),
+                        content: const Text(
+                          'Are you sure you want to delete this comment?',
+                        ),
                         actions: [
-                          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
-                          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: const Text('Delete')),
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(true),
+                            child: const Text('Delete'),
+                          ),
                         ],
                       ),
                     );
@@ -1051,10 +1224,7 @@ class _ForumThreadPageState extends State<ForumThreadPage> {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            text,
-            style: TextStyle(color: Colors.grey[800], fontSize: 14),
-          ),
+          Text(text, style: TextStyle(color: Colors.grey[800], fontSize: 14)),
         ],
       ),
     );

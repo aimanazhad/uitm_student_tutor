@@ -46,9 +46,7 @@ class StudentNotificationsPage extends StatelessWidget {
 
           final docs = snapshot.data?.docs ?? [];
           if (docs.isEmpty) {
-            return const Center(
-              child: Text('No notifications yet.'),
-            );
+            return const Center(child: Text('No notifications yet.'));
           }
 
           return ListView.separated(
@@ -71,12 +69,17 @@ class StudentNotificationsPage extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                   side: BorderSide(
-                    color: read ? Colors.grey.withValues(alpha: 0.16) : const Color(0xFF6200EE).withValues(alpha: 0.18),
+                    color: read
+                        ? Colors.grey.withValues(alpha: 0.16)
+                        : const Color(0xFF6200EE).withValues(alpha: 0.18),
                     width: 1,
                   ),
                 ),
                 child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   title: Text(
                     title,
                     style: TextStyle(
@@ -93,13 +96,18 @@ class StudentNotificationsPage extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           _formatTimestamp(createdAt),
-                          style: const TextStyle(fontSize: 12, color: Colors.black54),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.black54,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   trailing: Icon(
-                    read ? Icons.mark_email_read_outlined : Icons.mark_email_unread_outlined,
+                    read
+                        ? Icons.mark_email_read_outlined
+                        : Icons.mark_email_unread_outlined,
                     color: read ? Colors.green : const Color(0xFF6200EE),
                   ),
                   onTap: () async {

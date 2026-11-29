@@ -40,7 +40,9 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
           _tutorSubjects = [args['tutorSubject'] as String];
         }
 
-        if (_tutorSubjects != null && _tutorSubjects!.isNotEmpty && _selectedSubject == null) {
+        if (_tutorSubjects != null &&
+            _tutorSubjects!.isNotEmpty &&
+            _selectedSubject == null) {
           _selectedSubject = _tutorSubjects!.first;
         }
       }
@@ -83,7 +85,9 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
   }
 
   Future<void> _submitBooking() async {
-    if (_selectedSubject == null || _selectedDate == null || _selectedTime == null) {
+    if (_selectedSubject == null ||
+        _selectedDate == null ||
+        _selectedTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Please complete the booking details.')),
       );
@@ -101,7 +105,10 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
     var bookingSucceeded = false;
 
     try {
-      final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
       final studentName = userDoc.data()?['name']?.toString() ?? '';
 
       await FirebaseFirestore.instance.collection('bookings').add({
@@ -123,7 +130,8 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
         await NotificationService.addNotification(
           userId: user.uid,
           title: 'Booking Requested',
-          body: 'Your booking for $_selectedSubject has been submitted and is pending approval.',
+          body:
+              'Your booking for $_selectedSubject has been submitted and is pending approval.',
         );
       } catch (notificationError) {
         debugPrint('Notification error: $notificationError');
@@ -211,7 +219,8 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
               ),
             ),
             const SizedBox(height: 24),
-            if (_tutorName != null || (_tutorSubjects != null && _tutorSubjects!.isNotEmpty)) ...[
+            if (_tutorName != null ||
+                (_tutorSubjects != null && _tutorSubjects!.isNotEmpty)) ...[
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
@@ -222,7 +231,8 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (_tutorName != null) _buildSectionLabelValue('Tutor', _tutorName!),
+                    if (_tutorName != null)
+                      _buildSectionLabelValue('Tutor', _tutorName!),
                     if (_tutorSubjects != null && _tutorSubjects!.isNotEmpty)
                       _buildSectionLabelValue(
                         'Subject',
@@ -237,12 +247,17 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
             const SizedBox(height: 8),
             if (_tutorSubjects != null && _tutorSubjects!.isNotEmpty)
               DropdownButtonFormField<String>(
-                value: _selectedSubject,
+                initialValue: _selectedSubject,
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.white,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
                 ),
                 items: _tutorSubjects!.map((subject) {
                   return DropdownMenuItem(value: subject, child: Text(subject));
@@ -259,8 +274,13 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: Colors.white,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 14,
+                  ),
                 ),
                 hint: const Text('Choose subject'),
                 items: _subjects.map((subject) {
@@ -278,7 +298,10 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
             InkWell(
               onTap: _pickDate,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -286,7 +309,10 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined, color: Color(0xFF6200EE)),
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      color: Color(0xFF6200EE),
+                    ),
                     const SizedBox(width: 10),
                     Text(
                       _selectedDate == null
@@ -304,7 +330,10 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
             InkWell(
               onTap: _pickTime,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 16,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
@@ -334,7 +363,9 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
                 hintText: 'Tell us what you need help with...',
                 filled: true,
                 fillColor: Colors.white,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
             ),
             const SizedBox(height: 24),
@@ -345,17 +376,26 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF6200EE),
                   padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: _isSubmitting
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
                       )
                     : const Text(
                         'Request Booking',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
               ),
             ),
@@ -389,7 +429,11 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.black87),
+      style: const TextStyle(
+        fontSize: 15,
+        fontWeight: FontWeight.bold,
+        color: Colors.black87,
+      ),
     );
   }
 
@@ -399,7 +443,13 @@ class _StudentBookingPageState extends State<StudentBookingPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: TextStyle(color: Colors.grey[600], fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           Flexible(
             child: Text(
               value,

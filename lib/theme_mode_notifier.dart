@@ -40,7 +40,10 @@ ThemeData createLightTheme() {
       bodyMedium: TextStyle(color: Colors.black87),
       bodySmall: TextStyle(color: Colors.black54),
       titleLarge: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
-      titleMedium: TextStyle(color: Colors.black87, fontWeight: FontWeight.bold),
+      titleMedium: TextStyle(
+        color: Colors.black87,
+        fontWeight: FontWeight.bold,
+      ),
       titleSmall: TextStyle(color: Colors.black87),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -80,8 +83,14 @@ ThemeData createDarkTheme() {
       bodyLarge: TextStyle(color: Color(0xFFE0E0E0)),
       bodyMedium: TextStyle(color: Color(0xFFE0E0E0)),
       bodySmall: TextStyle(color: Color(0xFFB0B0B0)),
-      titleLarge: TextStyle(color: Color(0xFFE0E0E0), fontWeight: FontWeight.bold),
-      titleMedium: TextStyle(color: Color(0xFFE0E0E0), fontWeight: FontWeight.bold),
+      titleLarge: TextStyle(
+        color: Color(0xFFE0E0E0),
+        fontWeight: FontWeight.bold,
+      ),
+      titleMedium: TextStyle(
+        color: Color(0xFFE0E0E0),
+        fontWeight: FontWeight.bold,
+      ),
       titleSmall: TextStyle(color: Color(0xFFE0E0E0)),
     ),
     inputDecorationTheme: InputDecorationTheme(

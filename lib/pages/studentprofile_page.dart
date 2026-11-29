@@ -25,7 +25,10 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
 
-    final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
     if (!mounted) return;
 
     setState(() {
@@ -47,10 +50,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
         elevation: 0,
         title: const Text(
           'Student Profile',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
         ),
         centerTitle: false,
       ),
@@ -103,11 +103,15 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                   // Profile Information Card
                   Container(
                     decoration: BoxDecoration(
-                      color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+                      color: isDarkMode
+                          ? const Color(0xFF1E1E1E)
+                          : Colors.white,
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
                         BoxShadow(
-                          color: isDarkMode ? Colors.black.withOpacity(0.6) : Colors.black.withValues(alpha: 0.05),
+                          color: isDarkMode
+                              ? Colors.black.withValues(alpha: 0.6)
+                              : Colors.black.withValues(alpha: 0.05),
                           blurRadius: 10,
                         ),
                       ],
@@ -118,9 +122,17 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                       children: [
                         _buildProfileField('Name:', name, isDarkMode),
                         const SizedBox(height: 16),
-                        _buildProfileField('Matric Number:', matricNumber, isDarkMode),
+                        _buildProfileField(
+                          'Matric Number:',
+                          matricNumber,
+                          isDarkMode,
+                        ),
                         const SizedBox(height: 16),
-                        _buildProfileField('Phone No:', phoneNumber, isDarkMode),
+                        _buildProfileField(
+                          'Phone No:',
+                          phoneNumber,
+                          isDarkMode,
+                        ),
                         const SizedBox(height: 16),
                         _buildProfileField('Status:', status, isDarkMode),
                       ],
@@ -134,7 +146,9 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                     width: double.infinity,
                     child: ElevatedButton(
                       onPressed: () async {
-                        await Navigator.of(context).pushNamed('/student-edit-profile');
+                        await Navigator.of(
+                          context,
+                        ).pushNamed('/student-edit-profile');
                         _loadProfile();
                       },
                       style: ElevatedButton.styleFrom(
@@ -239,10 +253,7 @@ class _StudentProfilePageState extends State<StudentProfilePage> {
                 Navigator.of(context).pop();
                 Navigator.of(context).pushReplacementNamed('/login');
               },
-              child: const Text(
-                'Log Out',
-                style: TextStyle(color: Colors.red),
-              ),
+              child: const Text('Log Out', style: TextStyle(color: Colors.red)),
             ),
           ],
         );

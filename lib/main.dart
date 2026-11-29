@@ -15,9 +15,9 @@ import 'pages/findtutor_page.dart';
 import 'pages/student_notifications.dart';
 import 'pages/tutor_dashboard.dart';
 import 'pages/tutorbooking_page.dart';
-import 'pages/tutorProfile_page.dart';
+import 'pages/tutor_profile_page.dart';
 import 'pages/tutoreditprofile_page.dart';
-import 'pages/studentReview_page.dart';
+import 'pages/student_review_page.dart';
 import 'pages/forget_password.dart';
 
 Future<void> main() async {
@@ -44,32 +44,34 @@ class MyApp extends StatelessWidget {
           home: const SplashPage(),
           debugShowCheckedModeBanner: false,
           routes: {
-        '/login': (context) => const LoginPage(),
-        '/forget-password': (context) => const ForgetPasswordPage(),
-        '/signup': (context) => const SignUpPage(),
-        '/student-dashboard': (context) => const StudentDashboard(),
-        '/student-profile': (context) => const StudentProfilePage(),
-        '/student-edit-profile': (context) => const StudentEditProfilePage(),
-        '/student-booking': (context) => const StudentBookingPage(),
-        '/find-tutor': (context) => const FindTutorPage(),
-        '/student-notifications': (context) => const StudentNotificationsPage(),
-        '/tutor-dashboard': (context) => const TutorDashboard(),
-        '/tutor-profile': (context) => const TutorProfilePage(),
-        '/tutor-edit-profile': (context) => const TutorEditProfilePage(),
-        '/tutor-booking': (context) => const TutorBookingPage(),
-        '/student-review': (context) {
-          final args =
-              ModalRoute.of(context)?.settings.arguments
-                  as Map<String, dynamic>?;
-          return StudentReviewPage(
-            bookingId: args?['bookingId']?.toString(),
-            tutorId: args?['tutorId']?.toString(),
-            tutorName: args?['tutorName']?.toString(),
-            subject: args?['subject']?.toString(),
-          );
-        },
-        '/admin-login': (context) => const AdminLoginPage(),
-        '/admin-dashboard': (context) => const AdminDashboard(),
+            '/login': (context) => const LoginPage(),
+            '/forget-password': (context) => const ForgetPasswordPage(),
+            '/signup': (context) => const SignUpPage(),
+            '/student-dashboard': (context) => const StudentDashboard(),
+            '/student-profile': (context) => const StudentProfilePage(),
+            '/student-edit-profile': (context) =>
+                const StudentEditProfilePage(),
+            '/student-booking': (context) => const StudentBookingPage(),
+            '/find-tutor': (context) => const FindTutorPage(),
+            '/student-notifications': (context) =>
+                const StudentNotificationsPage(),
+            '/tutor-dashboard': (context) => const TutorDashboard(),
+            '/tutor-profile': (context) => const TutorProfilePage(),
+            '/tutor-edit-profile': (context) => const TutorEditProfilePage(),
+            '/tutor-booking': (context) => const TutorBookingPage(),
+            '/student-review': (context) {
+              final args =
+                  ModalRoute.of(context)?.settings.arguments
+                      as Map<String, dynamic>?;
+              return StudentReviewPage(
+                bookingId: args?['bookingId']?.toString(),
+                tutorId: args?['tutorId']?.toString(),
+                tutorName: args?['tutorName']?.toString(),
+                subject: args?['subject']?.toString(),
+              );
+            },
+            '/admin-login': (context) => const AdminLoginPage(),
+            '/admin-dashboard': (context) => const AdminDashboard(),
           },
         );
       },

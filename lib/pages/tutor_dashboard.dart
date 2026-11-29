@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'forum_page.dart';
-import 'tutorReview_page.dart';
+import 'tutor_review_page.dart';
 import 'tutordrawer_page.dart';
 import '../services/notification_service.dart';
 import '../theme_mode_notifier.dart';
@@ -281,10 +281,14 @@ class _TutorDashboardState extends State<TutorDashboard> {
           ValueListenableBuilder<ThemeMode>(
             valueListenable: appThemeMode,
             builder: (context, mode, _) => IconButton(
-              icon: Icon(mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode),
+              icon: Icon(
+                mode == ThemeMode.dark ? Icons.dark_mode : Icons.light_mode,
+              ),
               onPressed: () {
                 toggleTheme();
-                final newMode = appThemeMode.value == ThemeMode.dark ? 'Dark' : 'Light';
+                final newMode = appThemeMode.value == ThemeMode.dark
+                    ? 'Dark'
+                    : 'Light';
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Switched to $newMode mode'),
@@ -346,7 +350,10 @@ class _TutorDashboardState extends State<TutorDashboard> {
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [const Color(0xFF6200EE), const Color(0xFF03DAC6).withValues(alpha: 0.8)],
+                colors: [
+                  const Color(0xFF6200EE),
+                  const Color(0xFF03DAC6).withValues(alpha: 0.8),
+                ],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -645,14 +652,18 @@ class _TutorDashboardState extends State<TutorDashboard> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
-                    color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                    color: isDarkMode
+                        ? const Color(0xFFE0E0E0)
+                        : Colors.black87,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   subject,
                   style: TextStyle(
-                    color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.grey[600],
+                    color: isDarkMode
+                        ? const Color(0xFFB0B0B0)
+                        : Colors.grey[600],
                     fontSize: 14,
                   ),
                 ),
@@ -660,7 +671,9 @@ class _TutorDashboardState extends State<TutorDashboard> {
                 Text(
                   date,
                   style: TextStyle(
-                    color: isDarkMode ? const Color(0xFF808080) : Colors.grey[500],
+                    color: isDarkMode
+                        ? const Color(0xFF808080)
+                        : Colors.grey[500],
                     fontSize: 12,
                   ),
                 ),
@@ -813,12 +826,18 @@ class _TutorDashboardState extends State<TutorDashboard> {
         children: [
           Text(
             'Student Bookings',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: isDarkMode ? const Color(0xFFE0E0E0) : null),
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: isDarkMode ? const Color(0xFFE0E0E0) : null,
+            ),
           ),
           const SizedBox(height: 8),
           Text(
             'Manage your student booking requests and sessions here.',
-            style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54),
+            style: TextStyle(
+              color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54,
+            ),
           ),
           const SizedBox(height: 24),
           const Text(
@@ -836,7 +855,9 @@ class _TutorDashboardState extends State<TutorDashboard> {
               ),
               child: Text(
                 'No pending booking requests at the moment.',
-                style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : null),
+                style: TextStyle(
+                  color: isDarkMode ? const Color(0xFFB0B0B0) : null,
+                ),
               ),
             )
           else
@@ -879,7 +900,12 @@ class _TutorDashboardState extends State<TutorDashboard> {
                 color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.grey[100],
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Text('There are no bookings yet.', style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : null)),
+              child: Text(
+                'There are no bookings yet.',
+                style: TextStyle(
+                  color: isDarkMode ? const Color(0xFFB0B0B0) : null,
+                ),
+              ),
             )
           else
             Column(

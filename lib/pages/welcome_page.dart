@@ -60,7 +60,7 @@ class WelcomePage extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.18),
+                        color: Colors.black.withValues(alpha: 0.18),
                         blurRadius: 18,
                         offset: const Offset(0, 10),
                       ),
@@ -78,19 +78,19 @@ class WelcomePage extends StatelessWidget {
                   'UITM STUDENT TUTOR',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1.2,
-                      ),
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   'Connecting students & tutors in one place',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: Colors.white70,
-                        height: 1.5,
-                      ),
+                    color: Colors.white70,
+                    height: 1.5,
+                  ),
                 ),
                 const Spacer(),
                 ElevatedButton(
@@ -111,10 +111,7 @@ class WelcomePage extends StatelessWidget {
                   },
                   child: const Text(
                     'Get Started',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
                 const SizedBox(height: 32),

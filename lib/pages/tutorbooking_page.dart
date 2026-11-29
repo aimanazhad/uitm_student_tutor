@@ -121,7 +121,9 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                 color: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: isDarkMode ? const Color(0xFF404040) : Colors.transparent,
+                  color: isDarkMode
+                      ? const Color(0xFF404040)
+                      : Colors.transparent,
                 ),
                 boxShadow: [
                   BoxShadow(
@@ -138,7 +140,9 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                     style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
-                      color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black,
+                      color: isDarkMode
+                          ? const Color(0xFFE0E0E0)
+                          : Colors.black,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -146,7 +150,9 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                     'Subject: $_subject',
                     style: TextStyle(
                       fontSize: 16,
-                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                      color: isDarkMode
+                          ? const Color(0xFFB0B0B0)
+                          : Colors.black87,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -154,7 +160,9 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                     'Requested: $_dateLabel',
                     style: TextStyle(
                       fontSize: 16,
-                      color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black87,
+                      color: isDarkMode
+                          ? const Color(0xFFB0B0B0)
+                          : Colors.black87,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -165,8 +173,8 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                       color: _status == 'pending'
                           ? Colors.orange
                           : _status == 'confirmed'
-                              ? Colors.green
-                              : Colors.red,
+                          ? Colors.green
+                          : Colors.red,
                     ),
                   ),
                 ],
@@ -178,7 +186,7 @@ class _TutorBookingPageState extends State<TutorBookingPage> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: isDarkMode
-                      ? const Color(0xFFB00020).withOpacity(0.12)
+                      ? const Color(0xFFB00020).withValues(alpha: 0.12)
                       : Colors.red.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(12),
                 ),

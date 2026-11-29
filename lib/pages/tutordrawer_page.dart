@@ -59,7 +59,11 @@ class _TutorDrawerPageState extends State<TutorDrawerPage> {
                   const CircleAvatar(
                     radius: 28,
                     backgroundColor: Colors.white,
-                    child: Icon(Icons.person, color: Color(0xFF6200EE), size: 28),
+                    child: Icon(
+                      Icons.person,
+                      color: Color(0xFF6200EE),
+                      size: 28,
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Text(

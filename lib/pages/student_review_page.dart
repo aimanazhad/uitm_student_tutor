@@ -265,7 +265,12 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
               if (_pendingReviewBookings.isEmpty)
                 Text(
                   'No tutors are waiting for a review right now.',
-                  style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54, fontSize: 16),
+                  style: TextStyle(
+                    color: isDarkMode
+                        ? const Color(0xFFB0B0B0)
+                        : Colors.black54,
+                    fontSize: 16,
+                  ),
                 )
               else ...[
                 DropdownButtonFormField<String>(
@@ -273,12 +278,20 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
                   dropdownColor: isDarkMode ? const Color(0xFF1E1E1E) : null,
                   decoration: InputDecoration(
                     labelText: 'Select tutor',
-                    labelStyle: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : null),
+                    labelStyle: TextStyle(
+                      color: isDarkMode ? const Color(0xFFB0B0B0) : null,
+                    ),
                     filled: true,
-                    fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+                    fillColor: isDarkMode
+                        ? const Color(0xFF1E1E1E)
+                        : Colors.white,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide(color: isDarkMode ? const Color(0xFF404040) : Colors.transparent),
+                      borderSide: BorderSide(
+                        color: isDarkMode
+                            ? const Color(0xFF404040)
+                            : Colors.transparent,
+                      ),
                     ),
                   ),
                   items: _pendingReviewBookings.map((booking) {
@@ -310,14 +323,24 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
                   _tutorName != null && _tutorName!.isNotEmpty
                       ? 'Tutor: $_tutorName'
                       : 'Tutor: Unknown',
-                  style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54, fontSize: 16),
+                  style: TextStyle(
+                    color: isDarkMode
+                        ? const Color(0xFFB0B0B0)
+                        : Colors.black54,
+                    fontSize: 16,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   _subject != null && _subject!.isNotEmpty
                       ? 'Subject: $_subject'
                       : 'Subject: Not specified',
-                  style: TextStyle(color: isDarkMode ? const Color(0xFFB0B0B0) : Colors.black54, fontSize: 16),
+                  style: TextStyle(
+                    color: isDarkMode
+                        ? const Color(0xFFB0B0B0)
+                        : Colors.black54,
+                    fontSize: 16,
+                  ),
                 ),
               ],
               const SizedBox(height: 24),
@@ -355,13 +378,21 @@ class _StudentReviewPageState extends State<StudentReviewPage> {
                   hintText: 'Tell us about the tutoring session',
                   hintStyle: TextStyle(color: Theme.of(context).hintColor),
                   filled: true,
-                  fillColor: isDarkMode ? const Color(0xFF1E1E1E) : Colors.white,
+                  fillColor: isDarkMode
+                      ? const Color(0xFF1E1E1E)
+                      : Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: isDarkMode ? const Color(0xFF404040) : Colors.transparent),
+                    borderSide: BorderSide(
+                      color: isDarkMode
+                          ? const Color(0xFF404040)
+                          : Colors.transparent,
+                    ),
                   ),
                 ),
-                style: TextStyle(color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87),
+                style: TextStyle(
+                  color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+                ),
               ),
               const SizedBox(height: 24),
               SizedBox(
