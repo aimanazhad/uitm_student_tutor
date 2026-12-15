@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../constants/subjects.dart';
+import '../services/tutor_recommendation_service.dart';
 
 class FindTutorPage extends StatefulWidget {
   const FindTutorPage({super.key});
@@ -11,10 +12,16 @@ class FindTutorPage extends StatefulWidget {
 
 class _FindTutorPageState extends State<FindTutorPage> {
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _learningNeedController = TextEditingController();
+  final TutorRecommendationService _recommendationService =
+      TutorRecommendationService();
   String _selectedSubject = 'All Subjects';
   final List<String> _subjects = kTutorFilterSubjects;
   List<Map<String, dynamic>> _filteredTutors = [];
   bool _isLoading = false;
+  bool _isGettingRecommendations = false;
+  bool _showingAiRecommendations = false;
+  int _recommendationRequestId = 0;
 
   @override
   void initState() {
@@ -25,6 +32,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
   @override
   void dispose() {
     _searchController.dispose();
+    _learningNeedController.dispose();
     super.dispose();
   }
 
@@ -33,7 +41,10 @@ class _FindTutorPageState extends State<FindTutorPage> {
 
     setState(() {
       _isLoading = true;
+      _isGettingRecommendations = false;
+      _showingAiRecommendations = false;
     });
+    _recommendationRequestId++;
 
     try {
       final snapshot = await FirebaseFirestore.instance
@@ -120,6 +131,78 @@ class _FindTutorPageState extends State<FindTutorPage> {
     _loadTutors();
   }
 
+  Future<void> _getAiRecommendations() async {
+    final learningNeed = _learningNeedController.text.trim();
+    if (learningNeed.isEmpty) {
+      _showMessage('Describe what you need help with first.');
+      return;
+    }
+    if (_filteredTutors.isEmpty) {
+      _showMessage('No tutors match the selected filters yet.');
+      return;
+    }
+
+    final requestId = ++_recommendationRequestId;
+    setState(() {
+      _isGettingRecommendations = true;
+      _showingAiRecommendations = false;
+    });
+
+    try {
+      final recommendations = await _recommendationService.recommendTutors(
+        learningNeed: learningNeed,
+        selectedSubject: _selectedSubject,
+        tutors: _filteredTutors,
+      );
+      if (!mounted || requestId != _recommendationRequestId) return;
+
+      final tutorsById = {
+        for (final tutor in _filteredTutors) tutor['id'].toString(): tutor,
+      };
+      final recommendedTutors = <Map<String, dynamic>>[];
+      for (final recommendation in recommendations) {
+        final tutor = tutorsById[recommendation.tutorId];
+        if (tutor == null) continue;
+        recommendedTutors.add({
+          ...tutor,
+          'aiReason': recommendation.reason,
+          'aiScore': recommendation.score,
+        });
+      }
+
+      if (recommendedTutors.isEmpty) {
+        _showMessage(
+          'AI could not find a suitable tutor. Try describing your need differently.',
+        );
+        return;
+      }
+
+      setState(() {
+        _filteredTutors = recommendedTutors;
+        _showingAiRecommendations = true;
+      });
+    } catch (error, stackTrace) {
+      debugPrint('Tutor recommendation failed: $error\n$stackTrace');
+      if (mounted && requestId == _recommendationRequestId) {
+        _showMessage(
+          'AI recommendations are unavailable right now. Please try again.',
+        );
+      }
+    } finally {
+      if (mounted && requestId == _recommendationRequestId) {
+        setState(() {
+          _isGettingRecommendations = false;
+        });
+      }
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
@@ -189,6 +272,65 @@ class _FindTutorPageState extends State<FindTutorPage> {
                   ),
                   const SizedBox(height: 16),
 
+                  Text(
+                    'AI tutor recommendations',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: isDarkMode
+                          ? const Color(0xFFE0E0E0)
+                          : Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  TextField(
+                    controller: _learningNeedController,
+                    maxLines: 3,
+                    maxLength: 500,
+                    decoration: InputDecoration(
+                      hintText:
+                          'For example: I need help understanding recursion and prefer step-by-step examples.',
+                      helperText:
+                          'Describe the topic and how you prefer to learn. Avoid personal details.',
+                      alignLabelWithHint: true,
+                      filled: true,
+                      fillColor: isDarkMode
+                          ? const Color(0xFF1E1E1E)
+                          : Colors.white,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _isGettingRecommendations || _isLoading
+                          ? null
+                          : _getAiRecommendations,
+                      icon: _isGettingRecommendations
+                          ? const SizedBox(
+                              width: 18,
+                              height: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.auto_awesome),
+                      label: Text(
+                        _isGettingRecommendations
+                            ? 'Finding suitable tutors...'
+                            : 'Recommend tutors with AI',
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF6200EE),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+
                   // Subject Filter
                   Text(
                     'Filter by Subject',
@@ -248,7 +390,9 @@ class _FindTutorPageState extends State<FindTutorPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'Found ${_filteredTutors.length} tutor${_filteredTutors.length != 1 ? 's' : ''}',
+                _showingAiRecommendations
+                    ? 'AI recommended ${_filteredTutors.length} tutor${_filteredTutors.length != 1 ? 's' : ''}'
+                    : 'Found ${_filteredTutors.length} tutor${_filteredTutors.length != 1 ? 's' : ''}',
                 style: TextStyle(
                   color: isDarkMode
                       ? const Color(0xFFB0B0B0)
@@ -451,6 +595,53 @@ class _FindTutorPageState extends State<FindTutorPage> {
                 fontSize: 13,
               ),
             ),
+
+            if (tutor['aiReason'] is String) ...[
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isDarkMode
+                      ? const Color(0xFF2B2140)
+                      : const Color(0xFFF3ECFF),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome,
+                          size: 16,
+                          color: Color(0xFF6200EE),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'AI match · ${tutor['aiScore']}/100 estimate',
+                          style: const TextStyle(
+                            color: Color(0xFF6200EE),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Text(
+                      tutor['aiReason'],
+                      style: TextStyle(
+                        color: isDarkMode
+                            ? const Color(0xFFE0D7F0)
+                            : Colors.black87,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
 
             const SizedBox(height: 12),
 
