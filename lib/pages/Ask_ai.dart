@@ -1,7 +1,11 @@
+import 'dart:async';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'Premium_AI.dart';
 
 class AskAiPage extends StatefulWidget {
   const AskAiPage({super.key});
@@ -11,21 +15,150 @@ class AskAiPage extends StatefulWidget {
 }
 
 class _AskAiPageState extends State<AskAiPage> {
+  static const int _questionLimit = 5;
+  static const Duration _cooldownDuration = Duration(hours: 24);
+  static const String _usageDocumentId = 'current';
+
   final _messageController = TextEditingController();
   final _scrollController = ScrollController();
   final List<_ChatMessage> _messages = [];
   bool _isSending = false;
+  bool _isUsageLoading = true;
+  int _questionsUsed = 0;
+  DateTime? _cooldownUntil;
+  Timer? _cooldownTimer;
+
+  DocumentReference<Map<String, dynamic>>? get _usageReference {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return null;
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .collection('aiUsage')
+        .doc(_usageDocumentId);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUsage();
+    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted && _cooldownUntil != null) setState(() {});
+    });
+  }
 
   @override
   void dispose() {
+    _cooldownTimer?.cancel();
     _messageController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
+  Future<void> _loadUsage() async {
+    try {
+      final reference = _usageReference;
+      if (reference == null) throw StateError('Please sign in to use Tutor AI.');
+      final snapshot = await reference.get();
+      final data = snapshot.data();
+      if (!mounted) return;
+      setState(() {
+        _questionsUsed = (data?['questionsUsed'] as num?)?.toInt() ?? 0;
+        final lockedAt = data?['lockedAt'];
+        _cooldownUntil = lockedAt is Timestamp
+            ? lockedAt.toDate().add(_cooldownDuration)
+            : null;
+        _isUsageLoading = false;
+      });
+      if (_isCoolingDown) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) _openPremiumPage();
+        });
+      }
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isUsageLoading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Tak dapat semak kuota Tutor AI: $error')),
+      );
+    }
+  }
+
+  bool get _isCoolingDown =>
+      _cooldownUntil != null && DateTime.now().isBefore(_cooldownUntil!);
+
+  String get _cooldownLabel {
+    final remaining = _cooldownUntil?.difference(DateTime.now());
+    if (remaining == null || remaining.isNegative) return '0j 0m';
+    final hours = remaining.inHours;
+    final minutes = remaining.inMinutes.remainder(60);
+    final seconds = remaining.inSeconds.remainder(60);
+    return '${hours}j ${minutes}m ${seconds}s';
+  }
+
+  Future<void> _reserveQuestion() async {
+    final reference = _usageReference;
+    if (reference == null) throw StateError('Please sign in to use Tutor AI.');
+
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      final snapshot = await transaction.get(reference);
+      final data = snapshot.data();
+      final questionsUsed = (data?['questionsUsed'] as num?)?.toInt() ?? 0;
+      final lockedAt = data?['lockedAt'];
+
+      if (lockedAt is Timestamp) {
+        final unlockTime = lockedAt.toDate().add(_cooldownDuration);
+        if (DateTime.now().isBefore(unlockTime)) {
+          throw StateError('Kuota habis. Cuba lagi selepas cooldown tamat.');
+        }
+        transaction.update(reference, {
+          'questionsUsed': 1,
+          'lockedAt': null,
+        });
+        return;
+      }
+
+      if (questionsUsed >= _questionLimit) {
+        throw StateError('Kuota habis. Cuba lagi selepas cooldown tamat.');
+      }
+
+      final newCount = questionsUsed + 1;
+      transaction.set(reference, {
+        'questionsUsed': newCount,
+        'lockedAt': newCount == _questionLimit
+            ? FieldValue.serverTimestamp()
+            : null,
+      });
+    });
+
+    final updatedSnapshot = await reference.get();
+    final updatedData = updatedSnapshot.data();
+    if (!mounted) return;
+    setState(() {
+      _questionsUsed = (updatedData?['questionsUsed'] as num?)?.toInt() ?? 0;
+      final lockedAt = updatedData?['lockedAt'];
+      _cooldownUntil = lockedAt is Timestamp
+          ? lockedAt.toDate().add(_cooldownDuration)
+          : null;
+    });
+  }
+
   Future<void> _sendMessage() async {
     final question = _messageController.text.trim();
-    if (question.isEmpty || _isSending) return;
+    if (question.isEmpty || _isSending || _isUsageLoading || _isCoolingDown) {
+      return;
+    }
+
+    try {
+      await _reserveQuestion();
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Tak dapat guna Tutor AI: $error')),
+      );
+      await _loadUsage();
+      return;
+    }
 
     setState(() {
       _messages.add(_ChatMessage(text: question, isUser: true));
@@ -74,8 +207,15 @@ Tutor AI:'''),
       if (mounted) {
         setState(() => _isSending = false);
         _scrollToBottom();
+        if (_isCoolingDown) _openPremiumPage();
       }
     }
+  }
+
+  void _openPremiumPage() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const PremiumAiPage()),
+    );
   }
 
   void _scrollToBottom() {
@@ -161,6 +301,25 @@ Tutor AI:'''),
                     },
                   ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                _isUsageLoading
+                    ? 'Semak kuota soalan...'
+                    : _isCoolingDown
+                    ? 'Had $_questionLimit soalan dicapai. Cuba lagi dalam ${_cooldownLabel}. Premium akan datang.'
+                    : 'Soalan hari ini: $_questionsUsed/$_questionLimit',
+                style: TextStyle(
+                  color: _isCoolingDown
+                      ? Colors.deepOrange
+                      : (isDark ? Colors.white70 : Colors.black54),
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
           SafeArea(
             top: false,
             child: Padding(
@@ -170,6 +329,7 @@ Tutor AI:'''),
                   Expanded(
                     child: TextField(
                       controller: _messageController,
+                      enabled: !_isUsageLoading && !_isCoolingDown,
                       minLines: 1,
                       maxLines: 4,
                       textInputAction: TextInputAction.send,
@@ -182,7 +342,9 @@ Tutor AI:'''),
                   ),
                   const SizedBox(width: 8),
                   IconButton.filled(
-                    onPressed: _isSending ? null : _sendMessage,
+                    onPressed: _isSending || _isUsageLoading || _isCoolingDown
+                        ? null
+                        : _sendMessage,
                     style: IconButton.styleFrom(backgroundColor: const Color(0xFF6200EE)),
                     icon: const Icon(Icons.send, color: Colors.white),
                     tooltip: 'Hantar soalan',

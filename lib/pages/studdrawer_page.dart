@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'studentprofile_page.dart';
 import 'findtutor_page.dart';
 import 'Ask_ai.dart';
+import 'Premium_AI.dart';
 
 class StudentDrawerPage extends StatefulWidget {
   const StudentDrawerPage({super.key, this.userName});
@@ -153,6 +154,25 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
               Navigator.push(
                 context,
                 MaterialPageRoute(builder: (_) => const AskAiPage()),
+              );
+            },
+          ),
+          ListTile(
+            leading: const Icon(
+              Icons.workspace_premium_outlined,
+              color: Color(0xFF6200EE),
+            ),
+            title: Text(
+              'Premium AI',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PremiumAiPage()),
               );
             },
           ),

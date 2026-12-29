@@ -4,6 +4,46 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /aiUsage/{usageId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+
+        allow create: if request.auth != null
+          && request.auth.uid == userId
+          && usageId == 'current'
+          && request.resource.data.keys().hasOnly(['questionsUsed', 'lockedAt'])
+          && request.resource.data.questionsUsed == 1
+          && request.resource.data.lockedAt == null;
+
+        allow update: if request.auth != null
+          && request.auth.uid == userId
+          && usageId == 'current'
+          && request.resource.data.keys().hasOnly(['questionsUsed', 'lockedAt'])
+          && (
+            (
+              resource.data.lockedAt == null
+              && resource.data.questionsUsed is int
+              && resource.data.questionsUsed >= 1
+              && resource.data.questionsUsed < 5
+              && request.resource.data.questionsUsed == resource.data.questionsUsed + 1
+              && (
+                (request.resource.data.questionsUsed < 5 && request.resource.data.lockedAt == null)
+                ||
+                (request.resource.data.questionsUsed == 5 && request.resource.data.lockedAt == request.time)
+              )
+            )
+            ||
+            (
+              resource.data.questionsUsed == 5
+              && resource.data.lockedAt is timestamp
+              && request.time >= resource.data.lockedAt + duration.value(24, 'h')
+              && request.resource.data.questionsUsed == 1
+              && request.resource.data.lockedAt == null
+            )
+          );
+
+        allow delete: if false;
+      }
     }
 
     match /{document=**} {
