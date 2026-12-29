@@ -7,7 +7,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
-          drawer: StudentDrawerPage(),
+          drawer: StudentDrawerPage(userName: 'Aina'),
           body: SizedBox(),
         ),
       ),
@@ -17,8 +17,9 @@ void main() {
     scaffoldState.openDrawer();
     await tester.pumpAndSettle();
 
-    expect(find.text('Student Menu'), findsOneWidget);
+    expect(find.text('Aina'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Find Tutor'), findsOneWidget);
+    expect(find.text('Bookings'), findsOneWidget);
+    expect(find.text('Review Tutor'), findsOneWidget);
   });
 }

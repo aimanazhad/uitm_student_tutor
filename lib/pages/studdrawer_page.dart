@@ -5,7 +5,9 @@ import 'studentprofile_page.dart';
 import 'findtutor_page.dart';
 
 class StudentDrawerPage extends StatefulWidget {
-  const StudentDrawerPage({super.key});
+  const StudentDrawerPage({super.key, this.userName});
+
+  final String? userName;
 
   @override
   State<StudentDrawerPage> createState() => _StudentDrawerPageState();
@@ -17,7 +19,7 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
   @override
   void initState() {
     super.initState();
-    _loadUserName();
+    if (widget.userName == null) _loadUserName();
   }
 
   Future<void> _loadUserName() async {
@@ -68,7 +70,7 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    _userName,
+                    widget.userName ?? _userName,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
