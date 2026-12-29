@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'studentprofile_page.dart';
 import 'findtutor_page.dart';
+import 'Ask_ai.dart';
 
 class StudentDrawerPage extends StatefulWidget {
   const StudentDrawerPage({super.key, this.userName});
@@ -137,6 +138,22 @@ class _StudentDrawerPageState extends State<StudentDrawerPage> {
             onTap: () {
               Navigator.pop(context);
               Navigator.pushNamed(context, '/student-review');
+            },
+          ),
+          ListTile(
+            leading: const Icon(Icons.auto_awesome, color: Color(0xFF6200EE)),
+            title: Text(
+              'AI Services',
+              style: TextStyle(
+                color: isDarkMode ? const Color(0xFFE0E0E0) : Colors.black87,
+              ),
+            ),
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AskAiPage()),
+              );
             },
           ),
           const Divider(),
