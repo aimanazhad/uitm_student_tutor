@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'forum_page.dart';
 import 'quiz_generator_page.dart';
+import 'tutor_quiz_submissions_page.dart';
 import 'tutor_review_page.dart';
 import 'tutordrawer_page.dart';
 import '../services/notification_service.dart';
@@ -428,8 +429,29 @@ class _TutorDashboardState extends State<TutorDashboard> {
           if (_quizSubjects != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              child: QuizGeneratorTile(subjects: _quizSubjects!),
+              child: QuizGeneratorTile(
+                subjects: _quizSubjects!,
+                tutorName: _tutorName,
+              ),
             ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Card(
+              child: ListTile(
+                leading: const CircleAvatar(
+                  child: Icon(Icons.fact_check_outlined),
+                ),
+                title: const Text('Quiz submissions'),
+                subtitle: const Text('Review answers from your students'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const TutorQuizSubmissionsPage(),
+                  ),
+                ),
+              ),
+            ),
+          ),
           if (_liveSession != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../services/quiz_service.dart';
@@ -10,8 +12,13 @@ const _gradient = LinearGradient(
 );
 
 class QuizGeneratorTile extends StatelessWidget {
-  const QuizGeneratorTile({super.key, required this.subjects});
+  const QuizGeneratorTile({
+    super.key,
+    required this.subjects,
+    this.tutorName = 'Tutor',
+  });
   final List<String> subjects;
+  final String tutorName;
 
   @override
   Widget build(BuildContext context) {
@@ -35,12 +42,13 @@ class QuizGeneratorTile extends StatelessWidget {
             'AI Quiz Generator',
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
-          subtitle: const Text('Create a 5-question quiz'),
+          subtitle: const Text('Create a quiz from your prompt'),
           trailing: const Icon(Icons.arrow_forward_rounded),
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => QuizGeneratorPage(subjects: subjects),
+              builder: (_) =>
+                  QuizGeneratorPage(subjects: subjects, tutorName: tutorName),
             ),
           ),
         ),
@@ -53,9 +61,11 @@ class QuizGeneratorPage extends StatefulWidget {
   const QuizGeneratorPage({
     super.key,
     required this.subjects,
+    this.tutorName = 'Tutor',
     this.generate = generateQuiz,
   });
   final List<String> subjects;
+  final String tutorName;
   final Future<List<QuizQuestion>> Function(String, String, String) generate;
 
   @override
@@ -101,6 +111,7 @@ class _QuizGeneratorPageState extends State<QuizGeneratorPage> {
             subject: subject,
             topic: topic,
             difficulty: _difficulty,
+            tutorName: widget.tutorName,
           ),
         ),
       );
@@ -158,7 +169,7 @@ class _QuizGeneratorPageState extends State<QuizGeneratorPage> {
                       ),
                       SizedBox(height: 4),
                       Text(
-                        '5 multiple-choice questions with answers and explanations',
+                        'Ask for 1–20 questions in your prompt. Defaults to 5 when you do not specify a count.',
                         style: TextStyle(color: Colors.white, height: 1.4),
                       ),
                     ],
@@ -194,7 +205,7 @@ class _QuizGeneratorPageState extends State<QuizGeneratorPage> {
                     maxLines: 4,
                     decoration: const InputDecoration(
                       labelText: 'Topic',
-                      hintText: 'e.g. Differentiation using the power rule',
+                      hintText: 'e.g. Create 10 questions about inheritance',
                       alignLabelWithHint: true,
                       border: OutlineInputBorder(),
                     ),
@@ -254,15 +265,29 @@ class _QuizGeneratorPageState extends State<QuizGeneratorPage> {
   }
 }
 
-class _QuizPreview extends StatelessWidget {
+class _QuizPreview extends StatefulWidget {
   const _QuizPreview({
     required this.questions,
     required this.subject,
     required this.topic,
     required this.difficulty,
+    required this.tutorName,
   });
   final List<QuizQuestion> questions;
-  final String subject, topic, difficulty;
+  final String subject, topic, difficulty, tutorName;
+
+  @override
+  State<_QuizPreview> createState() => _QuizPreviewState();
+}
+
+class _QuizPreviewState extends State<_QuizPreview> {
+  bool _publishing = false;
+  bool _published = false;
+
+  List<QuizQuestion> get questions => widget.questions;
+  String get subject => widget.subject;
+  String get topic => widget.topic;
+  String get difficulty => widget.difficulty;
 
   Future<void> _copy(BuildContext context) async {
     final text = [
@@ -274,6 +299,59 @@ class _QuizPreview extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Questions copied without answers.')),
       );
+    }
+  }
+
+  Future<void> _publish() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || _publishing || _published) return;
+
+    setState(() => _publishing = true);
+    try {
+      final firestore = FirebaseFirestore.instance;
+      final quizRef = firestore.collection('quizzes').doc();
+      final batch = firestore.batch();
+      batch.set(quizRef, {
+        'title': topic,
+        'subject': subject,
+        'difficulty': difficulty,
+        'tutorId': user.uid,
+        'tutorName': widget.tutorName,
+        'questionCount': questions.length,
+        'questions': [
+          for (final question in questions)
+            {'question': question.question, 'options': question.options},
+        ],
+        'published': true,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      batch.set(quizRef.collection('answerKey').doc('answers'), {
+        'answers': [
+          for (final question in questions)
+            {'answer': question.answer, 'explanation': question.explanation},
+        ],
+      });
+      await batch.commit();
+      if (!mounted) return;
+      setState(() => _published = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Quiz published. Students can now find it.'),
+        ),
+      );
+    } catch (error) {
+      debugPrint('Quiz publishing failed: $error');
+      if (mounted) {
+        final message =
+            error is FirebaseException && error.code == 'permission-denied'
+            ? 'Firestore rules need to be deployed before quizzes can be shared.'
+            : 'Could not publish the quiz. Please try again.';
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(message)));
+      }
+    } finally {
+      if (mounted) setState(() => _publishing = false);
     }
   }
 
@@ -294,7 +372,7 @@ class _QuizPreview extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  '$subject  •  $difficulty  •  5 questions',
+                  '$subject  •  $difficulty  •  ${questions.length} questions',
                   style: theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 6),
@@ -305,8 +383,10 @@ class _QuizPreview extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Review AI answers before sharing. This preview is not saved.',
+                Text(
+                  _published
+                      ? 'Students can open this quiz from Practice quizzes.'
+                      : 'Review the answers, then publish this quiz for students.',
                 ),
                 const SizedBox(height: 14),
                 for (final (i, q) in questions.indexed)
@@ -363,10 +443,32 @@ class _QuizPreview extends StatelessWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: FilledButton.icon(
-            onPressed: () => _copy(context),
-            icon: const Icon(Icons.copy),
-            label: const Text('Copy questions only'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FilledButton.icon(
+                onPressed: _publishing || _published ? null : _publish,
+                icon: _publishing
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Icon(_published ? Icons.check : Icons.publish),
+                label: Text(
+                  _published
+                      ? 'Published for students'
+                      : _publishing
+                      ? 'Publishing…'
+                      : 'Publish quiz to students',
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: () => _copy(context),
+                icon: const Icon(Icons.copy),
+                label: const Text('Copy questions only'),
+              ),
+            ],
           ),
         ),
       ),

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'findtutor_page.dart';
 import 'studdrawer_page.dart';
 import 'forum_page.dart';
+import 'student_quizzes_page.dart';
 import '../theme_mode_notifier.dart';
 
 class StudentDashboard extends StatefulWidget {
@@ -390,6 +391,21 @@ class _StudentDashboardState extends State<StudentDashboard> {
                   color: Colors.teal,
                 ),
               ],
+            ),
+          ),
+
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card(
+              child: ListTile(
+                leading: const CircleAvatar(child: Icon(Icons.quiz_outlined)),
+                title: const Text('Practice quizzes'),
+                subtitle: const Text('Open quizzes shared by tutors'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const StudentQuizzesPage()),
+                ),
+              ),
             ),
           ),
 

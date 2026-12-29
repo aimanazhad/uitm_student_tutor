@@ -46,6 +46,92 @@ service cloud.firestore {
       }
     }
 
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isApprovedTutor() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'tutor'
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.tutorStatus == 'approved';
+    }
+
+    function isStudent() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'student';
+    }
+
+    match /quizzes/{quizId} {
+      allow read: if isSignedIn()
+        && (resource.data.published == true || resource.data.tutorId == request.auth.uid);
+
+      allow create: if isApprovedTutor()
+        && request.resource.data.keys().hasOnly([
+          'title', 'subject', 'difficulty', 'tutorId', 'tutorName',
+          'questionCount', 'questions', 'published', 'createdAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'title', 'subject', 'difficulty', 'tutorId', 'tutorName',
+          'questionCount', 'questions', 'published', 'createdAt'
+        ])
+        && request.resource.data.tutorId == request.auth.uid
+        && request.resource.data.published == true
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.title is string
+        && request.resource.data.subject is string
+        && request.resource.data.difficulty is string
+        && request.resource.data.tutorName is string
+        && request.resource.data.questionCount is int
+        && request.resource.data.questionCount >= 1
+        && request.resource.data.questionCount <= 20
+        && request.resource.data.questions is list
+        && request.resource.data.questions.size() == request.resource.data.questionCount;
+
+      allow update, delete: if false;
+
+      match /attempts/{studentId} {
+        allow read: if isSignedIn()
+          && (
+            request.auth.uid == studentId
+            || (
+              isApprovedTutor()
+              && get(/databases/$(database)/documents/quizzes/$(quizId)).data.tutorId == request.auth.uid
+            )
+          );
+
+        allow create: if isStudent()
+          && request.auth.uid == studentId
+          && get(/databases/$(database)/documents/quizzes/$(quizId)).data.published == true
+          && get(/databases/$(database)/documents/quizzes/$(quizId)).data.createdAt + duration.value(24, 'h') > request.time
+          && request.resource.data.keys().hasOnly([
+            'studentId', 'studentName', 'answers', 'questionCount', 'submittedAt'
+          ])
+          && request.resource.data.keys().hasAll([
+            'studentId', 'studentName', 'answers', 'questionCount', 'submittedAt'
+          ])
+          && request.resource.data.studentId == request.auth.uid
+          && request.resource.data.studentName is string
+          && request.resource.data.questionCount == get(/databases/$(database)/documents/quizzes/$(quizId)).data.questionCount
+          && request.resource.data.answers is list
+          && request.resource.data.answers.size() == request.resource.data.questionCount
+          && request.resource.data.answers.hasOnly([0, 1, 2, 3])
+          && request.resource.data.submittedAt == request.time;
+
+        allow update, delete: if false;
+      }
+
+      match /answerKey/{answerKeyId} {
+        allow read: if isApprovedTutor()
+          && get(/databases/$(database)/documents/quizzes/$(quizId)).data.tutorId == request.auth.uid;
+
+        allow create: if isApprovedTutor()
+          && getAfter(/databases/$(database)/documents/quizzes/$(quizId)).data.tutorId == request.auth.uid
+          && answerKeyId == 'answers';
+
+        allow update, delete: if false;
+      }
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
