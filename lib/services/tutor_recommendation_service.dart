@@ -17,7 +17,18 @@ class TutorRecommendation {
 }
 
 class TutorRecommendationService {
-  static const _modelName = 'gemini-4-hydrogen';
+  static const _modelName = 'gemini-3.5-flash-lite';
+
+  static bool matchesSubject(String need, Iterable<String> subjects) {
+    final words = need.toUpperCase().split(RegExp('[^A-Z0-9]+')).toSet();
+    const math = {'MATH', 'MATHS', 'MATHEMATICS', 'MATEMATIK'};
+    return subjects.any((subject) {
+      final code = subject.trim().toUpperCase();
+      return code.isNotEmpty &&
+          (words.contains(code) ||
+              (code.startsWith('MAT') && words.any(math.contains)));
+    });
+  }
 
   Future<List<TutorRecommendation>> recommendTutors({
     required String learningNeed,
@@ -66,7 +77,7 @@ class TutorRecommendationService {
           model: _modelName,
           generationConfig: GenerationConfig(
             temperature: 0.2,
-            maxOutputTokens: 900,
+            maxOutputTokens: 4096,
             responseMimeType: 'application/json',
             responseSchema: responseSchema,
           ),
@@ -84,6 +95,7 @@ provided. Give each reason in one short sentence. Scores are approximate fit
 scores from 0 to 100, not guarantees.
 
 Student subject: ${jsonEncode(selectedSubject)}
+Subject codes starting with MAT refer to mathematics.
 Student learning need: ${jsonEncode(_truncate(learningNeed.trim(), 500))}
 Candidate tutor profiles: ${jsonEncode(candidates)}
 ''';
@@ -91,7 +103,10 @@ Candidate tutor profiles: ${jsonEncode(candidates)}
     final response = await model.generateContent([Content.text(prompt)]);
     final responseText = response.text;
     if (responseText == null || responseText.trim().isEmpty) {
-      throw const FormatException('The AI returned an empty response.');
+      final reason = response.candidates.isEmpty
+          ? 'no candidates'
+          : response.candidates.first.finishReason;
+      throw FormatException('Empty AI response ($reason).');
     }
 
     final decoded = jsonDecode(responseText);

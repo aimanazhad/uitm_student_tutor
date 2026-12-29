@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../constants/subjects.dart';
@@ -18,6 +20,8 @@ class _FindTutorPageState extends State<FindTutorPage> {
   String _selectedSubject = 'All Subjects';
   final List<String> _subjects = kTutorFilterSubjects;
   List<Map<String, dynamic>> _filteredTutors = [];
+  List<Map<String, dynamic>> _candidates = [];
+  bool _subjectMatches = false;
   bool _isLoading = false;
   bool _isGettingRecommendations = false;
   bool _showingAiRecommendations = false;
@@ -41,6 +45,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
 
     setState(() {
       _isLoading = true;
+      _subjectMatches = false;
       _isGettingRecommendations = false;
       _showingAiRecommendations = false;
     });
@@ -111,7 +116,7 @@ class _FindTutorPageState extends State<FindTutorPage> {
 
       if (mounted) {
         setState(() {
-          _filteredTutors = tutors;
+          _candidates = _filteredTutors = tutors;
           _isLoading = false;
         });
       }
@@ -144,16 +149,20 @@ class _FindTutorPageState extends State<FindTutorPage> {
 
     final requestId = ++_recommendationRequestId;
     setState(() {
+      _filteredTutors = _candidates;
+      _subjectMatches = false;
       _isGettingRecommendations = true;
       _showingAiRecommendations = false;
     });
 
     try {
-      final recommendations = await _recommendationService.recommendTutors(
-        learningNeed: learningNeed,
-        selectedSubject: _selectedSubject,
-        tutors: _filteredTutors,
-      );
+      final recommendations = await _recommendationService
+          .recommendTutors(
+            learningNeed: learningNeed,
+            selectedSubject: _selectedSubject,
+            tutors: _candidates,
+          )
+          .timeout(const Duration(seconds: 15));
       if (!mounted || requestId != _recommendationRequestId) return;
 
       final tutorsById = {
@@ -184,8 +193,27 @@ class _FindTutorPageState extends State<FindTutorPage> {
     } catch (error, stackTrace) {
       debugPrint('Tutor recommendation failed: $error\n$stackTrace');
       if (mounted && requestId == _recommendationRequestId) {
+        final matches = _candidates
+            .where(
+              (tutor) => TutorRecommendationService.matchesSubject(
+                learningNeed,
+                (tutor['subjects'] as List).whereType<String>(),
+              ),
+            )
+            .toList();
+        if (matches.isNotEmpty) {
+          setState(() {
+            _filteredTutors = matches;
+            _subjectMatches = true;
+          });
+        }
+        final issue = error is TimeoutException
+            ? 'AI took too long.'
+            : 'AI recommendations unavailable.';
         _showMessage(
-          'AI recommendations are unavailable right now. Please try again.',
+          matches.isEmpty
+              ? '$issue Try filtering by subject.'
+              : '$issue Showing subject matches instead.',
         );
       }
     } finally {
@@ -390,7 +418,9 @@ class _FindTutorPageState extends State<FindTutorPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                _showingAiRecommendations
+                _subjectMatches
+                    ? 'Subject matches (without AI) · ${_filteredTutors.length}'
+                    : _showingAiRecommendations
                     ? 'AI recommended ${_filteredTutors.length} tutor${_filteredTutors.length != 1 ? 's' : ''}'
                     : 'Found ${_filteredTutors.length} tutor${_filteredTutors.length != 1 ? 's' : ''}',
                 style: TextStyle(
