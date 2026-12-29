@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'forum_page.dart';
+import 'quiz_generator_page.dart';
 import 'tutor_review_page.dart';
 import 'tutordrawer_page.dart';
 import '../services/notification_service.dart';
@@ -75,6 +76,7 @@ class _TutorDashboardState extends State<TutorDashboard> {
 
   int _selectedIndex = 0;
   String _tutorName = 'Tutor';
+  List<String>? _quizSubjects;
   int _studentsTaught = 0;
   double _rating = 0.0;
   SessionInfo? _liveSession;
@@ -115,6 +117,26 @@ class _TutorDashboardState extends State<TutorDashboard> {
     }
 
     final rating = userData['rating'];
+    if (!mounted) return;
+    setState(() {
+      final subjects = userData['subjects'];
+      final codes = subjects is List
+          ? subjects.whereType<String>()
+          : const <String>[];
+      _quizSubjects = codes
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toSet()
+          .toList();
+      if (_quizSubjects!.isEmpty) {
+        _quizSubjects = (userData['subject']?.toString() ?? '')
+            .split(',')
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty)
+            .toSet()
+            .toList();
+      }
+    });
 
     SessionInfo? liveSession;
     SessionInfo? nextSession;
@@ -403,6 +425,11 @@ class _TutorDashboardState extends State<TutorDashboard> {
             ),
           ),
 
+          if (_quizSubjects != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: QuizGeneratorTile(subjects: _quizSubjects!),
+            ),
           if (_liveSession != null)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
