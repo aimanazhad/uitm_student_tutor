@@ -1,3 +1,4 @@
+
 # Miscellaneous
 *.class
 *.lock
@@ -6,8 +7,6 @@
 *.swp
 .buildlog/
 .history
-
-
 
 # Flutter repo-specific
 /bin/cache/
@@ -117,3 +116,6 @@ app.*.symbols
 !**/ios/**/default.perspectivev3
 !/packages/flutter_tools/test/data/dart_dependencies_test/**/.packages
 !/dev/ci/**/Gemfile.lock
+
+# Firebase Functions dependencies
+functions/node_modules/
